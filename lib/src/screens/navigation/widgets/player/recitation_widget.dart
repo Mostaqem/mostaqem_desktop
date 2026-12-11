@@ -25,6 +25,8 @@ class RecitationWidget extends StatelessWidget {
           final height =
               recitations.length.toDouble() * ref.watch(recitationHeight);
           return TapRegion(
+            // Shared with the toggle button, so clicking it is not "outside".
+            groupId: RecitationWidget,
             onTapOutside: height > 0
                 ? (_) => ref.read(recitationHeight.notifier).state = 0
                 : null,

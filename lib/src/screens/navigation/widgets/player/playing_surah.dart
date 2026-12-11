@@ -88,18 +88,21 @@ class PlayingSurah extends ConsumerWidget {
           const SizedBox(width: 10),
           Visibility(
             visible: !ref.read(isLocalProvider),
-            child: ToolTipIconButton(
-              message: context.tr.recitations,
-              iconSize: 16,
-              onPressed: () {
-                final height = ref.read(recitationHeight);
-                if (height != 0) {
-                  ref.read(recitationHeight.notifier).state = 0;
-                  return;
-                }
-                ref.read(recitationHeight.notifier).state = 53;
-              },
-              icon: const Icon(Icons.import_contacts_outlined),
+            child: TapRegion(
+              groupId: RecitationWidget,
+              child: ToolTipIconButton(
+                message: context.tr.recitations,
+                iconSize: 16,
+                onPressed: () {
+                  final height = ref.read(recitationHeight);
+                  if (height != 0) {
+                    ref.read(recitationHeight.notifier).state = 0;
+                    return;
+                  }
+                  ref.read(recitationHeight.notifier).state = 53;
+                },
+                icon: const Icon(Icons.import_contacts_outlined),
+              ),
             ),
           ),
         ],
