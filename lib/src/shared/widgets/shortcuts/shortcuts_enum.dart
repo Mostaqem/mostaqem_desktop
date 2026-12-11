@@ -55,5 +55,20 @@ enum ShortcutsEnum {
     callback();
   }
 
-  ShortcutActivator get activator => SingleActivator(key, control: control);
+  ShortcutActivator get activator => _AppActivator(key, control: control);
+}
+
+/// Lets plain keys (Space, arrows, Esc) reach a focused text field as typing;
+/// Ctrl shortcuts still fire while typing.
+class _AppActivator extends SingleActivator {
+  const _AppActivator(super.trigger, {super.control});
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) {
+    final isTyping =
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<EditableText>() !=
+        null;
+    return (control || !isTyping) && super.accepts(event, state);
+  }
 }

@@ -9,7 +9,6 @@ import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart
 import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
-import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_focus.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
@@ -20,12 +19,11 @@ class RecitersScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchQuery = ref.watch(searchProvider('reciter')) ?? '';
-    final isTyping = ref.watch(searchProvider('reciter'))?.isEmpty ?? false;
+    final isTyping = ref.watch(searchProvider('reciter'))?.isNotEmpty ?? false;
     final defaultReciter = ref.watch(defaultReciterProvider);
     final searchedReciters = ref.watch(
       searchReciterProvider(query: searchQuery),
     );
-    final focusNode = ref.watch(textFieldFocusProvider);
 
     return Scaffold(
       body: Column(
@@ -99,14 +97,9 @@ class RecitersScreen extends ConsumerWidget {
               Align(
                 child: SearchBar(
                   controller: queryController,
-                  // focusNode: focusNode,
-                  onTapOutside: (_) {
-                    focusNode?.unfocus();
-                    ref.read(shortcutsEnabledProvider.notifier).state = true;
-                  },
-                  onTap: () => ref
-                      .read(shortcutsEnabledProvider.notifier)
-                      .update((state) => !state),
+                  // Drop the cursor so Space/arrows work as shortcuts again.
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   onChanged: (value) async {
                     ref
                         .read(searchProvider('reciter').notifier)

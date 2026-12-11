@@ -9,7 +9,6 @@ import 'package:mostaqem/src/screens/navigation/repository/fullscreen_notifier.d
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/shared/widgets/app_menu_bar.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_enum.dart';
-import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_focus.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_label.dart';
 
 class AppShortcuts extends ConsumerWidget {
@@ -74,20 +73,12 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
   WidgetRef ref,
 ) {
   final bindings = <ShortcutActivator, VoidCallback>{};
-  final isShortcutsEnabled = ref.watch(shortcutsEnabledProvider);
 
   for (final shortcut in ShortcutsEnum.values) {
-    if (!isShortcutsEnabled) {
-      continue;
-    }
     switch (shortcut) {
       case ShortcutsEnum.playPause:
-        bindings[shortcut.activator] = () async {
-          if (ref.read(shortcutsEnabledProvider)) {
-            ref.read(focusManagerProvider).primaryFocus?.unfocus();
-            await ref.read(playerProvider.notifier).handlePlayPause();
-          }
-        };
+        bindings[shortcut.activator] = () =>
+            unawaited(ref.read(playerProvider.notifier).handlePlayPause());
 
       case ShortcutsEnum.mute:
         bindings[shortcut.activator] = () {

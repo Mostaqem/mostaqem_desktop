@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/home/data/search_history_item.dart';
 import 'package:mostaqem/src/screens/home/providers/search_history_provider.dart';
@@ -14,8 +13,12 @@ class AnimatedHintSearchBar extends ConsumerStatefulWidget {
     required this.onChanged,
     required this.trailing,
     required this.hintTexts,
+    this.query,
     super.key,
   });
+
+  /// The current search query; when it is cleared, the bar's text is too.
+  final String? query;
 
   final void Function(String) onChanged;
   final List<Widget> trailing;
@@ -30,6 +33,7 @@ class _AnimatedHintSearchBarState extends ConsumerState<AnimatedHintSearchBar> {
   Timer? _timer;
   int _currentHintIndex = 0;
   final SearchController _searchController = SearchController();
+  final FocusNode _focusNode = FocusNode();
 
   @override
   void initState() {
@@ -48,9 +52,18 @@ class _AnimatedHintSearchBarState extends ConsumerState<AnimatedHintSearchBar> {
   }
 
   @override
+  void didUpdateWidget(AnimatedHintSearchBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((widget.query ?? '').isEmpty && _searchController.text.isNotEmpty) {
+      _searchController.clear();
+    }
+  }
+
+  @override
   void dispose() {
     _timer?.cancel();
     _searchController.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -60,12 +73,19 @@ class _AnimatedHintSearchBarState extends ConsumerState<AnimatedHintSearchBar> {
 
     return SearchAnchor(
       searchController: _searchController,
+      // Typing leaves the history view: search with the text and keep typing
+      // in the bar, whose results show in the page below.
       viewOnChanged: (value) {
-        context.pop();
+        _searchController.closeView(value);
+        widget.onChanged(value);
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _focusNode.requestFocus(),
+        );
       },
       builder: (context, controller) {
         return SearchBar(
           controller: controller,
+          focusNode: _focusNode,
           onTap: () {
             controller.openView();
           },

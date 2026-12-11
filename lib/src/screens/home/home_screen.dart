@@ -14,8 +14,8 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isTyping = ref.watch(searchProvider('home'))?.isEmpty ?? false;
     final query = ref.watch(searchProvider('home'));
+    final isTyping = query?.isNotEmpty ?? false;
 
     return Row(
       children: [
@@ -44,6 +44,7 @@ class HomeScreen extends ConsumerWidget {
                           children: [
                             Align(
                               child: AnimatedHintSearchBar(
+                                query: query,
                                 onChanged: (value) {
                                   ref
                                       .read(searchProvider('home').notifier)

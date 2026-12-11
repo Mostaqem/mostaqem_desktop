@@ -8,7 +8,6 @@ import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provid
 import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/nework_required_widget.dart';
-import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_focus.dart';
 
 class BroadcastScreen extends ConsumerWidget {
   const BroadcastScreen({super.key});
@@ -18,8 +17,8 @@ class BroadcastScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final broadcasts = ref.watch(fetchBroadcastsProvider);
     final currentBroadcast = ref.watch(currentBroadcastProvider);
-    final isTyping = ref.watch(searchProvider('broadcast'))?.isEmpty ?? false;
-    final focusNode = ref.watch(textFieldFocusProvider);
+    final isTyping =
+        ref.watch(searchProvider('broadcast'))?.isNotEmpty ?? false;
 
     return NeworkRequiredWidget(
       child: Scaffold(
@@ -33,14 +32,9 @@ class BroadcastScreen extends ConsumerWidget {
             children: [
               Align(
                 child: SearchBar(
-                  focusNode: focusNode,
-                  onTapOutside: (_) {
-                    focusNode?.unfocus();
-                    ref.read(shortcutsEnabledProvider.notifier).state = true;
-                  },
-                  onTap: () => ref
-                      .read(shortcutsEnabledProvider.notifier)
-                      .update((state) => !state),
+                  // Drop the cursor so Space/arrows work as shortcuts again.
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   controller: queryController,
                   onChanged: (value) {
                     ref
