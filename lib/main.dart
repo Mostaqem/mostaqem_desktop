@@ -17,7 +17,6 @@ void main() async {
   await CacheHelper.init();
 
   if (await FlutterSingleInstance().isFirstInstance()) {
-    // runApp(ProviderScope(child: InitialLoading()));
     HttpOverrides.global = MyHttpOverrides();
 
     await DiscordRepository.initializeDiscord();

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
@@ -52,31 +53,34 @@ class RecitersScreen extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: ListTile(
-                  onTap: () {
-                    final surah = ref.read(currentSurahProvider);
-                    unawaited(
-                      ref
-                          .read(playerProvider.notifier)
-                          .play(surahID: surah!.id),
-                    );
-                  },
-                  contentPadding: EdgeInsets.zero,
-
-                  title: Text(
-                    defaultReciter.name,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  trailing: ToolTipIconButton(
-                    message: 'اختيار الشيخ للتالي',
-                    onPressed: () {
-                      ref
-                          .read(userReciterProvider.notifier)
-                          .setReciter(defaultReciter);
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    onTap: () {
+                      final surah = ref.read(currentSurahProvider);
+                      unawaited(
+                        ref
+                            .read(playerProvider.notifier)
+                            .play(surahID: surah!.id),
+                      );
                     },
-                    icon: const Icon(Icons.queue_play_next_outlined),
+                    contentPadding: EdgeInsets.zero,
+
+                    title: Text(
+                      defaultReciter.name,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                    trailing: ToolTipIconButton(
+                      message: 'اختيار الشيخ للتالي',
+                      onPressed: () {
+                        ref
+                            .read(userReciterProvider.notifier)
+                            .setReciter(defaultReciter);
+                      },
+                      icon: const Icon(Icons.queue_play_next_outlined),
+                    ),
                   ),
                 ),
               ),
@@ -148,9 +152,8 @@ class RecitersScreen extends ConsumerWidget {
                           height: 50,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.error.withValues(alpha: 0.1),
+                            color: Theme.of(context).colorScheme.error
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(context.tr.something_went_wrong),
@@ -163,9 +166,8 @@ class RecitersScreen extends ConsumerWidget {
                         child: Container(
                           height: 50,
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.1),
+                            color: Theme.of(context).colorScheme.primary
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:material_ui/material_ui.dart';
@@ -39,27 +40,30 @@ class RecitationWidget extends StatelessWidget {
               padding: const EdgeInsets.all(8),
               width: 400,
               height: height,
-              child: ListView.builder(
-                itemCount: recitations.length,
-                itemBuilder: (context, index) {
-                  return RadioGroup<int>(
-                    groupValue: ref.watch(recitationProvider),
-                    onChanged: (_) {
-                      unawaited(
-                        ref
-                            .read(playerProvider.notifier)
-                            .play(
-                              surahID: album?.surah.id ?? 1,
-                              recitationID: recitations[index].id,
-                            ),
-                      );
-                    },
-                    child: RadioListTile<int>(
-                      title: Text(recitations[index].name),
-                      value: recitations[index].id,
-                    ),
-                  );
-                },
+              child: Material(
+                type: MaterialType.transparency,
+                child: ListView.builder(
+                  itemCount: recitations.length,
+                  itemBuilder: (context, index) {
+                    return RadioGroup<int>(
+                      groupValue: ref.watch(recitationProvider),
+                      onChanged: (_) {
+                        unawaited(
+                          ref
+                              .read(playerProvider.notifier)
+                              .play(
+                                surahID: album?.surah.id ?? 1,
+                                recitationID: recitations[index].id,
+                              ),
+                        );
+                      },
+                      child: RadioListTile<int>(
+                        title: Text(recitations[index].name),
+                        value: recitations[index].id,
+                      ),
+                    );
+                  },
+                ),
               ),
             ),
           );
