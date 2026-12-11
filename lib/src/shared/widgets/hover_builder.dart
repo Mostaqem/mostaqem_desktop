@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HoverBuilder extends StatefulWidget {
   const HoverBuilder({required this.builder, super.key});

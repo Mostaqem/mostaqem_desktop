@@ -1,6 +1,6 @@
 // ignore_for_file: avoid_dynamic_calls, inference_failure_on_untyped_parameter
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/apis.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
 import 'package:mostaqem/src/core/utils/arabic_normalizer.dart';

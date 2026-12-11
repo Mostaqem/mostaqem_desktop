@@ -1,6 +1,6 @@
 // ignore_for_file: lines_longer_than_80_chars
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/squiggly/line_thumb.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/squiggly/squiggly_shape.dart';
 
