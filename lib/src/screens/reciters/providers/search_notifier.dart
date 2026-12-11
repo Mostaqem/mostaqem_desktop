@@ -1,3 +1,4 @@
+// Riverpod notifiers expose methods, not setters, to change state.
 // ignore_for_file: use_setters_to_change_properties
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,7 +21,7 @@ class SearchNotifier extends _$SearchNotifier {
   }
 }
 
-final isTypingProvider = Provider.autoDispose((ref) {
+final Provider<bool> isTypingProvider = Provider.autoDispose((ref) {
   final surahSearch = ref.watch(searchProvider('home'))?.isEmpty ?? false;
   final reciterSearch = ref.watch(searchProvider('reciter'))?.isEmpty ?? false;
   final broadcastSearch =

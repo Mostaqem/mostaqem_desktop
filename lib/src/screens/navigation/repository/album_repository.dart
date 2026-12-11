@@ -30,7 +30,7 @@ class AlbumRepository {
       fetchAudioForChapterProvider(
         chapterNumber: surahID,
         reciter: reciter,
-        recitationID: recitationID
+        recitationID: recitationID,
       ).future,
     );
     final album = Album(

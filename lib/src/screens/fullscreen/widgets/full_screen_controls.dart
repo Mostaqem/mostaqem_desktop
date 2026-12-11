@@ -1,12 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
+import 'package:mostaqem/src/core/window/app_window.dart';
 import 'package:mostaqem/src/screens/navigation/repository/fullscreen_notifier.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/download_manager.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/recitation_widget.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
-import 'package:window_manager/window_manager.dart';
 
 class FullScreenControl extends ConsumerWidget {
   const FullScreenControl({required this.isFullScreen, super.key});
@@ -16,8 +16,8 @@ class FullScreenControl extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ToolTipIconButton(
-      onPressed: () async {
-        if (await windowManager.isFullScreen()) {
+      onPressed: () {
+        if (appWindow?.isFullScreen ?? false) {
           ref.read(isFullScreenProvider.notifier).toggle(value: false);
         } else {
           ref.read(isFullScreenProvider.notifier).toggle(value: true);

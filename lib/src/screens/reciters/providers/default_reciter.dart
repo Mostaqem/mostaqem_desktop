@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
@@ -24,6 +25,6 @@ class DefaultReciter extends _$DefaultReciter {
 
   void setDefault(Reciter reciter) {
     state = reciter;
-    CacheHelper.setString('defaultReciter', jsonEncode(reciter));
+    unawaited(CacheHelper.setString('defaultReciter', jsonEncode(reciter)));
   }
 }

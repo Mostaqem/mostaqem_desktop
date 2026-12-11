@@ -1,10 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
-import 'package:mostaqem/src/screens/favorites/favorites_screen.dart';
 import 'package:mostaqem/src/screens/home/home_screen.dart';
 import 'package:mostaqem/src/screens/offline/offline.dart';
-import 'package:mostaqem/src/screens/settings/settings_screen.dart';
 
 class Screen {
   Screen({

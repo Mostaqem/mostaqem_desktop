@@ -1,3 +1,4 @@
+// Dio's request methods are generic; responses here are untyped JSON.
 // ignore_for_file: inference_failure_on_function_invocation
 
 import 'package:dio/dio.dart';
@@ -28,7 +29,7 @@ class DioHelper {
 
   Future<Response<dynamic>> postHTTP(
     String url,
-    Map<String,dynamic> data,
+    Map<String, dynamic> data,
     String? baseAPI,
   ) async {
     final uri = baseAPI ?? APIs.baseAPIURL;

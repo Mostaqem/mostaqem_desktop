@@ -1,4 +1,5 @@
-// ignore_for_file: avoid_dynamic_calls,
+// Parses untyped JSON from the reciters API.
+// ignore_for_file: avoid_dynamic_calls
 // ignore_for_file: inference_failure_on_untyped_parameter,
 // ignore_for_file: use_setters_to_change_properties
 
@@ -8,7 +9,6 @@ import 'package:mostaqem/src/core/dio/dio_helper.dart';
 import 'package:mostaqem/src/core/utils/arabic_normalizer.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 import 'package:mostaqem/src/screens/reciters/providers/default_reciter.dart';
-import 'package:mostaqem/src/screens/settings/appearance/providers/apperance_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reciters_repository.g.dart';
@@ -50,9 +50,11 @@ class RecitersImpl implements RecitersRepository {
     final reciters = await fetchReciters(page: 1);
     final normalizedQuery = normalizeArabic(query.toLowerCase());
     return reciters
-        .where((reciter) =>
-            normalizeArabic(reciter.name.toLowerCase())
-                .contains(normalizedQuery))
+        .where(
+          (reciter) => normalizeArabic(
+            reciter.name.toLowerCase(),
+          ).contains(normalizedQuery),
+        )
         .toList();
   }
 }

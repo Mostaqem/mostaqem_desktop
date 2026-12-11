@@ -1,3 +1,4 @@
+// Long package import paths cannot be wrapped.
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'package:material_ui/material_ui.dart';

@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/shared/widgets/app_menu_bar.dart';
 import 'package:window_manager/window_manager.dart';

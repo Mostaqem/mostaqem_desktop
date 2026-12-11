@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/home/widgets/hijri_date_widget.dart';
 
 void main() {
   group('Test Home Screen', () {
-    testWidgets('Test Text in Home Screen', (WidgetTester tester) async {
+    testWidgets('Test Text in Home Screen', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 780));
 
       // await tester.pumpWidget(
@@ -37,7 +37,7 @@ void main() {
       expect(find.byType(HijriDateWidget), findsOneWidget);
     });
 
-    testWidgets('Test Search in Home Screen', (WidgetTester tester) async {
+    testWidgets('Test Search in Home Screen', (tester) async {
       await tester.binding.setSurfaceSize(const Size(1280, 780));
 
       // await tester.pumpWidget(

@@ -8,11 +8,5 @@ class LyricsNotifier extends _$LyricsNotifier {
     return false;
   }
 
-  void toggle() {
-    if (state = false) {
-      state = true;
-    } else {
-      state = false;
-    }
-  }
+  void toggle() => state = !state;
 }

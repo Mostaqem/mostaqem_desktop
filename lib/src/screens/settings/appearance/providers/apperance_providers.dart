@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -17,12 +18,12 @@ class UserSeedColor extends _$UserSeedColor {
 
   void setColor(Color color) {
     state = color;
-    CacheHelper.setInt('color', color.toARGB32());
+    unawaited(CacheHelper.setInt('color', color.toARGB32()));
   }
 
   void clear() {
     state = null;
-    CacheHelper.remove('color');
+    unawaited(CacheHelper.remove('color'));
   }
 }
 
@@ -39,6 +40,6 @@ class IsDynamic extends _$IsDynamic {
 
   void toggle({required bool value}) {
     state = value;
-    CacheHelper.setBool('isDynamic', value: state);
+    unawaited(CacheHelper.setBool('isDynamic', value: state));
   }
 }

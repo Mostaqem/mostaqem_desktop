@@ -1,13 +1,11 @@
-// ignore_for_file: invalid_use_of_protected_member
-
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:mostaqem/src/core/translations/translations_repository.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 
-final recitationProvider = Provider((ref) {
+final Provider<int?> recitationProvider = Provider((ref) {
   return ref.watch(currentAlbumProvider)?.recitationID;
 });
 final recitationHeight = StateProvider<double>((ref) => 0);
@@ -24,7 +22,8 @@ class RecitationWidget extends StatelessWidget {
         builder: (context, ref, child) {
           final album = ref.watch(currentAlbumProvider);
           final recitations = album?.reciter.moshaf ?? [];
-          final height = recitations.length.toDouble() * ref.watch(recitationHeight);
+          final height =
+              recitations.length.toDouble() * ref.watch(recitationHeight);
           return TapRegion(
             onTapOutside: height > 0
                 ? (_) => ref.read(recitationHeight.notifier).state = 0
@@ -41,18 +40,22 @@ class RecitationWidget extends StatelessWidget {
               child: ListView.builder(
                 itemCount: recitations.length,
                 itemBuilder: (context, index) {
-                  return RadioListTile(
-                    title: Text(recitations[index].name),
-                    value: ref.watch(recitationProvider),
-                    groupValue: recitations[index].id,
-                    onChanged: (v) {
-                      ref
-                          .read(playerProvider.notifier)
-                          .play(
-                            surahID: album?.surah.id ?? 1,
-                            recitationID: recitations[index].id,
-                          );
+                  return RadioGroup<int>(
+                    groupValue: ref.watch(recitationProvider),
+                    onChanged: (_) {
+                      unawaited(
+                        ref
+                            .read(playerProvider.notifier)
+                            .play(
+                              surahID: album?.surah.id ?? 1,
+                              recitationID: recitations[index].id,
+                            ),
+                      );
                     },
+                    child: RadioListTile<int>(
+                      title: Text(recitations[index].name),
+                      value: recitations[index].id,
+                    ),
                   );
                 },
               ),

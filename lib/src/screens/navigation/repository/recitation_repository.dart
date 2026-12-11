@@ -1,3 +1,4 @@
+// Parses untyped JSON from the recitations API.
 // ignore_for_file: inference_failure_on_untyped_parameter, avoid_dynamic_calls
 
 import 'dart:async';
@@ -22,7 +23,7 @@ Future<List<Recitation>> fetchReciterRecitation(
     return request.data['data']
         .map<Recitation>((e) => Recitation.fromJson(e as Map<String, Object?>))
         .toList();
-  } catch (e) {
+  } on Object catch (e) {
     if (e is DioException && e.response?.statusCode == 429) {
       final retryAfter = e.response?.headers.value('Retry-After');
       if (retryAfter != null) {

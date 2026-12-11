@@ -60,46 +60,43 @@ class PackageRepository {
 
     switch (os) {
       case 'windows':
-        installUrl =
-            latestRelease.assets!
-                .firstWhere((element) => element.name!.contains('.exe'))
-                .browserDownloadUrl;
+        installUrl = latestRelease.assets!
+            .firstWhere((element) => element.name!.contains('.exe'))
+            .browserDownloadUrl;
         if (installUrl == null) return;
         await launchUrlString(installUrl);
       case 'linux':
         await launchUrlString(latestRelease.htmlUrl!);
       case 'macos':
-        installUrl =
-            latestRelease.assets!
-                .firstWhere((element) => element.name!.contains('.dmg'))
-                .browserDownloadUrl;
+        installUrl = latestRelease.assets!
+            .firstWhere((element) => element.name!.contains('.dmg'))
+            .browserDownloadUrl;
         if (installUrl == null) return;
-       await launchUrlString(installUrl);
+        await launchUrlString(installUrl);
     }
   }
 }
 
 final packageRepoProvider = Provider<PackageRepository>(PackageRepository.new);
 
-final downloadUpdateProvider = FutureProvider.autoDispose<void>((ref) async {
-  final repo = ref.watch(packageRepoProvider);
-  final checkUpdate = await ref.watch(checkUpdateProvider.future);
-  if (checkUpdate == UpdateState.available) {
-    return repo.downloadUpdate();
-  }
-  return;
-});
+final FutureProvider<void> downloadUpdateProvider =
+    FutureProvider.autoDispose<void>((ref) async {
+      final repo = ref.watch(packageRepoProvider);
+      final checkUpdate = await ref.watch(checkUpdateProvider.future);
+      if (checkUpdate == UpdateState.available) {
+        return await repo.downloadUpdate();
+      }
+      return;
+    });
 
-final checkUpdateProvider = FutureProvider.autoDispose<UpdateState>((
-  ref,
-) async {
-  final repo = ref.watch(packageRepoProvider);
-  return repo.checkUpdate();
-});
+final FutureProvider<UpdateState> checkUpdateProvider =
+    FutureProvider.autoDispose<UpdateState>((ref) async {
+      final repo = ref.watch(packageRepoProvider);
+      return await repo.checkUpdate();
+    });
 
-final getCurrentVersionProvider = FutureProvider.autoDispose<String>((
-  ref,
-) async {
-  final repo = ref.watch(packageRepoProvider);
-  return repo.currentVersion();
-});
+final FutureProvider<String> getCurrentVersionProvider =
+    FutureProvider.autoDispose<String>((ref) async {
+      final repo = ref.watch(packageRepoProvider);
+      return await repo.currentVersion();
+    });

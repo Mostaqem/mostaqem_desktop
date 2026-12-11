@@ -1,11 +1,7 @@
-// ignore_for_file: strict_raw_type, inference_failure_on_instance_creation,
-// ignore_for_file: invalid_use_of_protected_member,
-// ignore_for_file: invalid_use_of_visible_for_testing_member
-
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
@@ -268,11 +264,7 @@ class FullScreenPlayControls extends ConsumerWidget {
                         if (canPop) {
                           ref.read(goRouterProvider).pop();
                         }
-                        if (lyricsState == true) {
-                          ref.read(lyricsProvider.notifier).state = false;
-                        } else {
-                          ref.read(lyricsProvider.notifier).state = true;
-                        }
+                        ref.read(lyricsProvider.notifier).toggle();
                       },
                       icon: Icon(
                         Icons.lyrics_outlined,

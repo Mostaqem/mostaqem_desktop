@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
@@ -24,7 +25,6 @@ class RecitersScreen extends ConsumerWidget {
     final searchedReciters = ref.watch(
       searchReciterProvider(query: searchQuery),
     );
-    final locale = ref.watch(localeProvider).languageCode;
     final focusNode = ref.watch(textFieldFocusProvider);
 
     return Scaffold(
@@ -57,7 +57,11 @@ class RecitersScreen extends ConsumerWidget {
                 child: ListTile(
                   onTap: () {
                     final surah = ref.read(currentSurahProvider);
-                    ref.read(playerProvider.notifier).play(surahID: surah!.id);
+                    unawaited(
+                      ref
+                          .read(playerProvider.notifier)
+                          .play(surahID: surah!.id),
+                    );
                   },
                   contentPadding: EdgeInsets.zero,
 
@@ -192,9 +196,11 @@ class RecitersScreen extends ConsumerWidget {
                                   .read(userReciterProvider.notifier)
                                   .setReciter(data[index]);
                               final surah = ref.read(currentSurahProvider);
-                              ref
-                                  .read(playerProvider.notifier)
-                                  .play(surahID: surah!.id);
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .play(surahID: surah!.id),
+                              );
                             },
                             title: Text(data[indexInPage].name),
                             trailing: Row(
@@ -204,20 +210,26 @@ class RecitersScreen extends ConsumerWidget {
                                 Tooltip(
                                   message: 'اختيار الشيخ افتراضي',
                                   preferBelow: false,
-                                  child: Radio(
-                                    value: ref.watch(defaultReciterProvider).id,
-                                    onChanged: (value) {
+                                  child: RadioGroup<int>(
+                                    groupValue: ref
+                                        .watch(defaultReciterProvider)
+                                        .id,
+                                    onChanged: (_) {
                                       ref
                                           .read(defaultReciterProvider.notifier)
                                           .setDefault(data[indexInPage]);
                                       final surah = ref.read(
                                         currentSurahProvider,
                                       );
-                                      ref
-                                          .read(playerProvider.notifier)
-                                          .play(surahID: surah!.id);
+                                      unawaited(
+                                        ref
+                                            .read(playerProvider.notifier)
+                                            .play(surahID: surah!.id),
+                                      );
                                     },
-                                    groupValue: data[indexInPage].id,
+                                    child: Radio<int>(
+                                      value: data[indexInPage].id,
+                                    ),
                                   ),
                                 ),
                                 ToolTipIconButton(
@@ -241,9 +253,11 @@ class RecitersScreen extends ConsumerWidget {
                                     final surah = ref.read(
                                       currentSurahProvider,
                                     );
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .play(surahID: surah!.id);
+                                    unawaited(
+                                      ref
+                                          .read(playerProvider.notifier)
+                                          .play(surahID: surah!.id),
+                                    );
                                   },
                                   icon: const Icon(Icons.play_arrow),
                                 ),
@@ -274,9 +288,11 @@ class RecitersScreen extends ConsumerWidget {
                                 .read(userReciterProvider.notifier)
                                 .setReciter(data[index]);
                             final surah = ref.read(currentSurahProvider);
-                            ref
-                                .read(playerProvider.notifier)
-                                .play(surahID: surah!.id);
+                            unawaited(
+                              ref
+                                  .read(playerProvider.notifier)
+                                  .play(surahID: surah!.id),
+                            );
                           },
                           title: Text(data[index].name),
                           trailing: Row(
@@ -286,20 +302,24 @@ class RecitersScreen extends ConsumerWidget {
                               Tooltip(
                                 message: 'اختيار الشيخ افتراضي',
                                 preferBelow: false,
-                                child: Radio(
-                                  value: ref.watch(defaultReciterProvider).id,
-                                  onChanged: (value) {
+                                child: RadioGroup<int>(
+                                  groupValue: ref
+                                      .watch(defaultReciterProvider)
+                                      .id,
+                                  onChanged: (_) {
                                     ref
                                         .read(defaultReciterProvider.notifier)
                                         .setDefault(data[index]);
                                     final surah = ref.read(
                                       currentSurahProvider,
                                     );
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .play(surahID: surah!.id);
+                                    unawaited(
+                                      ref
+                                          .read(playerProvider.notifier)
+                                          .play(surahID: surah!.id),
+                                    );
                                   },
-                                  groupValue: data[index].id,
+                                  child: Radio<int>(value: data[index].id),
                                 ),
                               ),
                               ToolTipIconButton(
@@ -321,9 +341,11 @@ class RecitersScreen extends ConsumerWidget {
                                       .read(userReciterProvider.notifier)
                                       .setReciter(data[index]);
                                   final surah = ref.read(currentSurahProvider);
-                                  ref
-                                      .read(playerProvider.notifier)
-                                      .play(surahID: surah!.id);
+                                  unawaited(
+                                    ref
+                                        .read(playerProvider.notifier)
+                                        .play(surahID: surah!.id),
+                                  );
                                 },
                                 icon: const Icon(Icons.play_arrow),
                               ),

@@ -1,37 +1,40 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mostaqem/src/screens/home/data/surah.dart';
+import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
+import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 
-final currentSurahProvider = Provider.autoDispose(
+final Provider<Surah?> currentSurahProvider = Provider.autoDispose(
   (ref) => ref.watch(playerProvider.select((value) => value.album?.surah)),
 );
 
-final currentReciterProvider = Provider.autoDispose((ref) {
+final Provider<Reciter?> currentReciterProvider = Provider.autoDispose((ref) {
   return ref.watch(playerProvider.select((value) => value.album?.reciter));
 });
 
-final isAlbumEmptyProvider = Provider.autoDispose((ref) {
+final Provider<bool> isAlbumEmptyProvider = Provider.autoDispose((ref) {
   return ref.watch(playerProvider.select((value) => value.album)) == null;
 });
 
-final currentAlbumProvider = Provider.autoDispose((ref) {
+final Provider<Album?> currentAlbumProvider = Provider.autoDispose((ref) {
   return ref.watch(playerProvider.select((value) => value.album));
 });
 
-final isLocalProvider = Provider.autoDispose((ref) {
+final Provider<bool> isLocalProvider = Provider.autoDispose((ref) {
   return ref.watch(
     playerProvider.select((value) => value.album?.isLocal ?? false),
   );
 });
 
-final currentRecitationProvider = Provider.autoDispose((ref) {
+final Provider<int?> currentRecitationProvider = Provider.autoDispose((ref) {
   return ref.watch(playerProvider.select((value) => value.album?.recitationID));
 });
 
-final currentBroadcastProvider = Provider.autoDispose((ref) {
+final Provider<String?> currentBroadcastProvider = Provider.autoDispose((ref) {
   return ref.watch(playerProvider.select((value) => value.broadcastName));
 });
 
-final isBroadcastProvider = Provider.autoDispose((ref) {
+final Provider<bool> isBroadcastProvider = Provider.autoDispose((ref) {
   return ref.watch(
     playerProvider.select((value) => value.broadcastName?.isNotEmpty ?? false),
   );

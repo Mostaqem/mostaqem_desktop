@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/repository/lyrics_repository.dart';
 import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 
-/// A scrollable lyrics widget that displays all lyrics with the current line highlighted
+/// A scrollable lyrics widget that displays all lyrics with the current line
+/// highlighted.
 class ScrollableLyricsView extends ConsumerStatefulWidget {
   const ScrollableLyricsView({super.key});
 
@@ -53,7 +54,9 @@ class _ScrollableLyricsViewState extends ConsumerState<ScrollableLyricsView> {
               'No lyrics available',
               style: GoogleFonts.amiri(
                 fontSize: 20,
-                color: theme.colorScheme.onPrimaryContainer.withOpacity(0.5),
+                color: theme.colorScheme.onPrimaryContainer.withValues(
+                  alpha: 0.5,
+                ),
               ),
             ),
           );
@@ -97,7 +100,7 @@ class _ScrollableLyricsViewState extends ConsumerState<ScrollableLyricsView> {
                     fontSize: isActive ? 54 : 24,
                     color: isActive
                         ? theme.colorScheme.surface
-                        : theme.colorScheme.surface.withOpacity(0.4),
+                        : theme.colorScheme.surface.withValues(alpha: 0.4),
                     height: 1.8,
                   ),
                   child: Text.rich(

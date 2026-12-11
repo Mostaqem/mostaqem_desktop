@@ -1,11 +1,8 @@
-
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'broadcast_data.freezed.dart';
 
 part 'broadcast_data.g.dart';
-
-
 
 @freezed
 abstract class Broadcast with _$Broadcast {

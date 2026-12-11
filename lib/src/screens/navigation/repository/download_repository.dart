@@ -12,9 +12,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'download_repository.g.dart';
 
-final cancelTokenProvider = StateProvider.autoDispose<CancelToken>(
-  (ref) => CancelToken(),
-);
+final StateProvider<CancelToken> cancelTokenProvider =
+    StateProvider.autoDispose<CancelToken>((ref) => CancelToken());
 
 enum DownloadState { pending, downloading, finished, cancelled }
 
@@ -91,7 +90,7 @@ class DownloadAudio extends _$DownloadAudio {
           try {
             await writeMetaData(savePath, album);
             ref.watch(cancelTokenProvider.notifier).state = CancelToken();
-          } catch (e) {
+          } on Object catch (e) {
             log('[Error Writing metadata]', error: e);
           }
         })
@@ -144,7 +143,7 @@ class DownloadAudio extends _$DownloadAudio {
           ref.watch(downloadHeightProvider.notifier).state = 0;
           try {
             await writeMetaData(savePath, album);
-          } catch (e) {
+          } on Object catch (e) {
             log('[Error Writing metadata]', error: e);
           }
         });

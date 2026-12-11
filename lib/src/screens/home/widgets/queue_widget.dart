@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/reading/reading_screen.dart';
@@ -37,11 +38,11 @@ class QueueWidget extends ConsumerWidget {
                 child: ReorderableListView.builder(
                   itemCount: queue.length,
                   buildDefaultDragHandles: false,
-                  cacheExtent: 100,
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(100),
                   header: const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                   ),
-                  onReorder: (oldIndex, newIndex) async {
+                  onReorderItem: (oldIndex, newIndex) async {
                     await ref
                         .read(playerProvider.notifier)
                         .moveItem(oldIndex, newIndex);
@@ -52,7 +53,9 @@ class QueueWidget extends ConsumerWidget {
                     return ListTile(
                       key: ValueKey('$index-${queue[index].hashCode}'),
                       onTap: () {
-                        ref.read(playerProvider.notifier).playItem(index);
+                        unawaited(
+                          ref.read(playerProvider.notifier).playItem(index),
+                        );
                       },
                       leading: Row(
                         spacing: 10,
@@ -95,7 +98,9 @@ class QueueWidget extends ConsumerWidget {
                       trailing: ToolTipIconButton(
                         message: context.tr.remove_from_queue,
                         onPressed: () {
-                          ref.read(playerProvider.notifier).removeItem(index);
+                          unawaited(
+                            ref.read(playerProvider.notifier).removeItem(index),
+                          );
                         },
                         icon: Icon(
                           Icons.delete,

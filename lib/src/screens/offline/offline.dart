@@ -1,12 +1,10 @@
-// ignore_for_file: invalid_use_of_protected_member,
-// ignore_for_file: invalid_use_of_visible_for_testing_member
-
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
@@ -44,7 +42,8 @@ class DownloadsScreen extends ConsumerWidget {
                           spacing: 16,
                           children: [
                             const Text(
-                              'Download folder may be deleted or moved somewhere, You can change it in settings',
+                              'Download folder may be deleted or moved '
+                              'somewhere, You can change it in settings',
                             ),
                             ElevatedButton(
                               onPressed: () => context.push('/settings'),
@@ -84,11 +83,13 @@ class DownloadsScreen extends ConsumerWidget {
                           title: Text(data[index].surah.name),
                           subtitle: Text(data[index].reciter.name),
                           onTap: () {
-                            ref
-                                .read(playerProvider.notifier)
-                                .localPlay(
-                                  album: data[index].copyWith(isLocal: true),
-                                );
+                            unawaited(
+                              ref
+                                  .read(playerProvider.notifier)
+                                  .localPlay(
+                                    album: data[index].copyWith(isLocal: true),
+                                  ),
+                            );
                           },
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -96,9 +97,11 @@ class DownloadsScreen extends ConsumerWidget {
                               ToolTipIconButton(
                                 message: 'اقرأ السورة',
                                 onPressed: () {
-                                  context.pushNamed(
-                                    'Reading',
-                                    extra: data[index].surah,
+                                  unawaited(
+                                    context.pushNamed(
+                                      'Reading',
+                                      extra: data[index].surah,
+                                    ),
                                   );
                                 },
                                 icon: const VectorGraphic(

@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/navigation/repository/download_repository.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
@@ -25,7 +26,6 @@ class DownloadManagerWidget extends ConsumerWidget {
     final total = ref.watch(downloadAudioProvider)?.total ?? 1;
     final progress = count / total;
     final height = ref.watch(downloadHeightProvider);
-    final surah = ref.watch(downloadSurahProvider);
     final isCancelled = ref.watch(cancelTokenProvider).isCancelled;
 
     return Positioned(
@@ -71,7 +71,9 @@ class DownloadManagerWidget extends ConsumerWidget {
                         onPressed: () {
                           ref.invalidate(cancelTokenProvider);
 
-                          ref.read(downloadAudioProvider.notifier).download();
+                          unawaited(
+                            ref.read(downloadAudioProvider.notifier).download(),
+                          );
                         },
                         icon: const Icon(Icons.download_rounded),
                       )

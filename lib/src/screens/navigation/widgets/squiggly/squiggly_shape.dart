@@ -82,10 +82,10 @@ class SquigglySliderTrackShape extends SliderTrackShape
       begin: sliderTheme.disabledInactiveTrackColor,
       end: sliderTheme.inactiveTrackColor,
     );
-    final activePaint =
-        Paint()..color = activeTrackColorTween.evaluate(enableAnimation)!;
-    final inactivePaint =
-        Paint()..color = inactiveTrackColorTween.evaluate(enableAnimation)!;
+    final activePaint = Paint()
+      ..color = activeTrackColorTween.evaluate(enableAnimation)!;
+    final inactivePaint = Paint()
+      ..color = inactiveTrackColorTween.evaluate(enableAnimation)!;
     final Paint leftTrackPaint;
     final Paint rightTrackPaint;
     switch (textDirection) {
@@ -110,16 +110,14 @@ class SquigglySliderTrackShape extends SliderTrackShape
     );
 
     final ll = trackRect.left;
-    final lt =
-        (textDirection == TextDirection.ltr)
-            ? trackRect.top - (additionalActiveTrackHeight / 2)
-            : trackRect.top;
+    final lt = (textDirection == TextDirection.ltr)
+        ? trackRect.top - (additionalActiveTrackHeight / 2)
+        : trackRect.top;
 
     final lr = thumbCenter.dx;
-    final lb =
-        (textDirection == TextDirection.ltr)
-            ? trackRect.bottom + (additionalActiveTrackHeight / 2)
-            : trackRect.bottom;
+    final lb = (textDirection == TextDirection.ltr)
+        ? trackRect.bottom + (additionalActiveTrackHeight / 2)
+        : trackRect.bottom;
 
     if (squiggleAmplitude == 0) {
       context.canvas.drawRRect(
@@ -128,14 +126,12 @@ class SquigglySliderTrackShape extends SliderTrackShape
           lt,
           lr,
           lb,
-          topLeft:
-              (textDirection == TextDirection.ltr)
-                  ? activeTrackRadius
-                  : trackRadius,
-          bottomLeft:
-              (textDirection == TextDirection.ltr)
-                  ? activeTrackRadius
-                  : trackRadius,
+          topLeft: (textDirection == TextDirection.ltr)
+              ? activeTrackRadius
+              : trackRadius,
+          bottomLeft: (textDirection == TextDirection.ltr)
+              ? activeTrackRadius
+              : trackRadius,
         ),
         leftTrackPaint,
       );
@@ -150,12 +146,11 @@ class SquigglySliderTrackShape extends SliderTrackShape
           final xOff = index / ppp;
           final x = lr + xOff;
           final easeLength = squiggleWavelength * 3;
-          final easeFactor =
-              (xOff < easeLength
-                  ? xOff / easeLength
-                  : xOff > diffLR - easeLength
-                  ? (diffLR - xOff) / easeLength
-                  : 1);
+          final easeFactor = (xOff < easeLength
+              ? xOff / easeLength
+              : xOff > diffLR - easeLength
+              ? (diffLR - xOff) / easeLength
+              : 1);
           return Offset(
             x,
             heightCenter +
@@ -181,14 +176,12 @@ class SquigglySliderTrackShape extends SliderTrackShape
         (textDirection == TextDirection.rtl)
             ? trackRect.bottom + (additionalActiveTrackHeight / 2)
             : trackRect.bottom,
-        topRight:
-            (textDirection == TextDirection.rtl)
-                ? activeTrackRadius
-                : trackRadius,
-        bottomRight:
-            (textDirection == TextDirection.rtl)
-                ? activeTrackRadius
-                : trackRadius,
+        topRight: (textDirection == TextDirection.rtl)
+            ? activeTrackRadius
+            : trackRadius,
+        bottomRight: (textDirection == TextDirection.rtl)
+            ? activeTrackRadius
+            : trackRadius,
       ),
       leftTrackPaint,
     );
@@ -204,8 +197,8 @@ class SquigglySliderTrackShape extends SliderTrackShape
         begin: sliderTheme.disabledSecondaryActiveTrackColor,
         end: sliderTheme.secondaryActiveTrackColor,
       );
-      final secondaryTrackPaint =
-          Paint()..color = secondaryTrackColorTween.evaluate(enableAnimation)!;
+      final secondaryTrackPaint = Paint()
+        ..color = secondaryTrackColorTween.evaluate(enableAnimation)!;
       if (textDirection == TextDirection.ltr) {
         context.canvas.drawRRect(
           RRect.fromLTRBAndCorners(

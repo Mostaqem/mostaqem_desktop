@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/home/widgets/animated_hint_search_bar.dart';
 import 'package:mostaqem/src/screens/home/widgets/hijri_date_widget.dart';

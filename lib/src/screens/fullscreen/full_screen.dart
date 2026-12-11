@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mesh_gradient/mesh_gradient.dart';
 import 'package:mostaqem/src/core/theme/theme.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
@@ -10,7 +9,6 @@ import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/broadcast/broadcast_fullscreen.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
-import 'package:mostaqem/src/shared/internet_checker/network_checker.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:soft_edge_blur/soft_edge_blur.dart';
@@ -40,7 +38,6 @@ class _FullScreenWidgetState extends ConsumerState<FullScreenWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final connection = ref.watch(getConnectionProvider).value;
     final randomImage = ref.watch(fetchRandomImageProvider);
     final isLyricsVisible = ref.watch(lyricsProvider);
     final theme = Theme.of(context);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
@@ -16,9 +17,9 @@ class PlayerCache extends _$PlayerCache {
       if (album != null) {
         return Album.fromJson(jsonDecode(album) as Map<String, dynamic>);
       }
-    } catch (e) {
+    } on Object catch (e) {
       if (e is TypeError) {
-        CacheHelper.clear();
+        unawaited(CacheHelper.clear());
       }
     }
 

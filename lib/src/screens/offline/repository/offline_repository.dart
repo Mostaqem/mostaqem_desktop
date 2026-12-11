@@ -36,7 +36,7 @@ class OfflineRepository {
     final directory = Directory(downloadPath!);
 
     // ✅ Check if directory exists
-    if (!await directory.exists()) {
+    if (!directory.existsSync()) {
       // Option A: return empty list
 
       // Option B: reset to default folder
@@ -53,7 +53,7 @@ class OfflineRepository {
         final id = int.tryParse(filename);
         if (id != null) filenames.add(id);
       }
-    } catch (e) {
+    } on Object catch (e) {
       // fallback if something unexpected goes wrong
       debugPrint('Error reading downloads folder: $e');
     }
@@ -88,25 +88,26 @@ class OfflineRepository {
   }
 }
 
-final offlineRepo = Provider(OfflineRepository.new);
+final Provider<OfflineRepository> offlineRepo = Provider(OfflineRepository.new);
 
-final getLocalAudioProvider = StreamProvider.autoDispose<List<Album>>((
-  ref,
-) async* {
-  final repo = ref.watch(offlineRepo);
-  yield* repo.loadAudioAsAlbum();
-});
+final StreamProvider<List<Album>> getLocalAudioProvider =
+    StreamProvider.autoDispose<List<Album>>((ref) async* {
+      final repo = ref.watch(offlineRepo);
+      yield* repo.loadAudioAsAlbum();
+    });
 
-final isAudioDownloaded = FutureProvider.autoDispose<bool>((ref) async {
-  final repo = ref.watch(offlineRepo);
+final FutureProvider<bool> isAudioDownloaded = FutureProvider.autoDispose<bool>(
+  (ref) async {
+    final repo = ref.watch(offlineRepo);
 
-  final localAudios = await repo.getDownloadsFiles();
-  final player = ref.watch(currentAlbumProvider);
-  final recitationID = player?.recitationID ?? 0;
-  final surahID = player?.surah.id ?? 0;
-  final downloadedSurah = recitationID + surahID;
-  if (localAudios.contains(downloadedSurah)) {
-    return true;
-  }
-  return false;
-});
+    final localAudios = await repo.getDownloadsFiles();
+    final player = ref.watch(currentAlbumProvider);
+    final recitationID = player?.recitationID ?? 0;
+    final surahID = player?.surah.id ?? 0;
+    final downloadedSurah = recitationID + surahID;
+    if (localAudios.contains(downloadedSurah)) {
+      return true;
+    }
+    return false;
+  },
+);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/languages.dart';
 import 'package:mostaqem/src/shared/I10n/app_localizations.dart';
@@ -17,7 +18,7 @@ class LocaleNotifier extends _$LocaleNotifier {
 
   void setLocale(Locale locale) {
     state = locale;
-    CacheHelper.setString('lang', locale.languageCode);
+    unawaited(CacheHelper.setString('lang', locale.languageCode));
   }
 }
 

@@ -1,9 +1,9 @@
+// Long package imports and Quran verse strings cannot be wrapped.
 // ignore_for_file: lines_longer_than_80_chars
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
-
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/theme/theme.dart';
 import 'package:mostaqem/src/screens/initial/data/loading_verse.dart';
 import 'package:mostaqem/src/screens/settings/appearance/providers/apperance_providers.dart';

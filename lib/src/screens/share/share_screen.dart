@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'package:file_picker/file_picker.dart';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/share/domain/share_repository.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
 import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
@@ -138,14 +138,14 @@ class _ShareScreenState extends State<ShareScreen> {
                   ),
                   ElevatedButton.icon(
                     onPressed: () async {
-                      final result = await FilePicker.platform.pickFiles(
+                      final picked = await FilePicker.pickFile(
                         type: FileType.image,
                       );
+                      final path = picked?.path;
 
-                      if (result != null) {
-                        final file = File(result.files.single.path!);
+                      if (path != null) {
                         setState(() {
-                          image = file;
+                          image = File(path);
                         });
                       } else {
                         if (context.mounted) {

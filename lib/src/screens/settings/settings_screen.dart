@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/languages.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/settings/appearance/apperance.dart';
@@ -88,8 +89,8 @@ class SettingsScreen extends ConsumerWidget {
 
                           ElevatedButton(
                             onPressed: () {
-                              CacheHelper.clear();
-                              DefaultCacheManager().emptyCache();
+                              unawaited(CacheHelper.clear());
+                              unawaited(DefaultCacheManager().emptyCache());
                               appSnackBar(
                                 context,
                                 message: context.tr.delete_files_successfully,
@@ -137,7 +138,7 @@ class LanguageSetting extends StatelessWidget {
             return DropdownButton(
               value: language,
               items: Language.values.toItems(),
-              onChanged: (String? language) {
+              onChanged: (language) {
                 ref.read(localeProvider.notifier).setLocale(Locale(language!));
               },
             );

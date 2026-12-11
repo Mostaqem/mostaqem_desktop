@@ -9,9 +9,9 @@
 library;
 
 import 'package:dio/dio.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
@@ -39,37 +39,40 @@ final fakeSurahs = [
 ];
 
 /// Fake API response for surahs list
-final fakeSurahsResponse = Response(
-  requestOptions: RequestOptions(path: '/suwar'),
-  data: {
-    'suwar': fakeSurahs
-        .map((s) => {'id': s.id, 'name': s.name, 'makkia': s.revelationPlace})
-        .toList(),
-  },
-);
-
-/// Fake API response for album/audio
-Response fakeAlbumResponse(int surahId) => Response(
-      requestOptions: RequestOptions(path: '/audio'),
+final Response<Map<String, List<Map<String, Object>>>> fakeSurahsResponse =
+    Response(
+      requestOptions: RequestOptions(path: '/suwar'),
       data: {
-        'data': {
-          'url': 'https://example.com/audio/$surahId.mp3',
-          'tilawa_id': 1,
-          'tilawa': {
-            'reciter': {
-              'id': 1,
-              'name': 'عبد الباسط عبد الصمد',
-              'moshaf': <Map<String, dynamic>>[],
-            },
-          },
-          'surah': {
-            'id': surahId,
-            'name': fakeSurahs.firstWhere((s) => s.id == surahId).name,
-            'makkia': 1,
-          },
-        },
+        'suwar': fakeSurahs
+            .map(
+              (s) => {'id': s.id, 'name': s.name, 'makkia': s.revelationPlace},
+            )
+            .toList(),
       },
     );
+
+/// Fake API response for album/audio
+Response<dynamic> fakeAlbumResponse(int surahId) => Response(
+  requestOptions: RequestOptions(path: '/audio'),
+  data: {
+    'data': {
+      'url': 'https://example.com/audio/$surahId.mp3',
+      'tilawa_id': 1,
+      'tilawa': {
+        'reciter': {
+          'id': 1,
+          'name': 'عبد الباسط عبد الصمد',
+          'moshaf': <Map<String, dynamic>>[],
+        },
+      },
+      'surah': {
+        'id': surahId,
+        'name': fakeSurahs.firstWhere((s) => s.id == surahId).name,
+        'makkia': 1,
+      },
+    },
+  },
+);
 
 // ============================================================================
 // STEP 3: The Actual Tests
@@ -83,12 +86,12 @@ void main() {
     mockDioHelper = MockDioHelper();
 
     // Setup: When the app requests surahs, return our fake data
-    when(() => mockDioHelper.getHTTP('/suwar', baseAPI: any(named: 'baseAPI')))
-        .thenAnswer((_) async => fakeSurahsResponse);
+    when(
+      () => mockDioHelper.getHTTP('/suwar', baseAPI: any(named: 'baseAPI')),
+    ).thenAnswer((_) async => fakeSurahsResponse);
 
     // Setup: When the app requests an album, return fake album data
-    when(() => mockDioHelper.getHTTP(any()))
-        .thenAnswer((invocation) async {
+    when(() => mockDioHelper.getHTTP(any())).thenAnswer((invocation) async {
       final path = invocation.positionalArguments[0] as String;
       // Extract surah_id from the URL
       final match = RegExp(r'surah_id=(\d+)').firstMatch(path);
@@ -98,112 +101,99 @@ void main() {
   });
 
   group('Home Screen Integration Tests', () {
-    testWidgets(
-      'GIVEN the home screen is displayed '
-      'WHEN user taps on a surah '
-      'THEN the surah list should be visible',
-      (tester) async {
-        // Arrange: Create the app with mocked providers
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              // Override the DioHelper to use our mock
-              dioHelperProvider.overrideWithValue(mockDioHelper),
-              // Override surahs to return our fake data directly
-              fetchAllChaptersProvider.overrideWith((ref) async => fakeSurahs),
-            ],
-            child: const MaterialApp(
-              home: Scaffold(
-                body: _TestSurahGrid(),
+    testWidgets('GIVEN the home screen is displayed '
+        'WHEN user taps on a surah '
+        'THEN the surah list should be visible', (tester) async {
+      // Arrange: Create the app with mocked providers
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            // Override the DioHelper to use our mock
+            dioHelperProvider.overrideWithValue(mockDioHelper),
+            // Override surahs to return our fake data directly
+            fetchAllChaptersProvider.overrideWith((ref) async => fakeSurahs),
+          ],
+          child: const MaterialApp(home: Scaffold(body: _TestSurahGrid())),
+        ),
+      );
+
+      // Wait for async operations
+      await tester.pumpAndSettle();
+
+      // Assert: Verify surahs are displayed
+      expect(find.text('الفاتحة'), findsOneWidget);
+      expect(find.text('البقرة'), findsOneWidget);
+      expect(find.text('آل عمران'), findsOneWidget);
+    });
+
+    testWidgets('GIVEN surahs are loaded '
+        'WHEN user taps on Al-Fatiha '
+        'THEN we verify the tap interaction works', (tester) async {
+      var surahTapped = false;
+      var tappedSurahId = 0;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dioHelperProvider.overrideWithValue(mockDioHelper),
+            fetchAllChaptersProvider.overrideWith((ref) async => fakeSurahs),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: _TestSurahGridWithCallback(
+                onSurahTap: (id) {
+                  surahTapped = true;
+                  tappedSurahId = id;
+                },
               ),
             ),
           ),
-        );
+        ),
+      );
 
-        // Wait for async operations
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        // Assert: Verify surahs are displayed
-        expect(find.text('الفاتحة'), findsOneWidget);
-        expect(find.text('البقرة'), findsOneWidget);
-        expect(find.text('آل عمران'), findsOneWidget);
-      },
-    );
+      // Act: Tap on Al-Fatiha
+      await tester.tap(find.text('الفاتحة'));
+      await tester.pumpAndSettle();
 
-    testWidgets(
-      'GIVEN surahs are loaded '
-      'WHEN user taps on Al-Fatiha '
-      'THEN we verify the tap interaction works',
-      (tester) async {
-        var surahTapped = false;
-        var tappedSurahId = 0;
+      // Assert: Verify the tap was registered
+      expect(surahTapped, isTrue);
+      expect(tappedSurahId, equals(1));
+    });
 
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              dioHelperProvider.overrideWithValue(mockDioHelper),
-              fetchAllChaptersProvider.overrideWith((ref) async => fakeSurahs),
-            ],
-            child: MaterialApp(
-              home: Scaffold(
-                body: _TestSurahGridWithCallback(
-                  onSurahTap: (id) {
-                    surahTapped = true;
-                    tappedSurahId = id;
-                  },
-                ),
+    testWidgets('GIVEN surahs are loaded '
+        'WHEN user taps on Al-Baqara '
+        'THEN the correct surah ID is passed', (tester) async {
+      var tappedSurahId = 0;
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            dioHelperProvider.overrideWithValue(mockDioHelper),
+            fetchAllChaptersProvider.overrideWith((ref) async => fakeSurahs),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: _TestSurahGridWithCallback(
+                onSurahTap: (id) {
+                  tappedSurahId = id;
+                },
               ),
             ),
           ),
-        );
+        ),
+      );
 
-        await tester.pumpAndSettle();
+      await tester.pumpAndSettle();
 
-        // Act: Tap on Al-Fatiha
-        await tester.tap(find.text('الفاتحة'));
-        await tester.pumpAndSettle();
+      // Act: Tap on Al-Baqara
+      await tester.tap(find.text('البقرة'));
+      await tester.pumpAndSettle();
 
-        // Assert: Verify the tap was registered
-        expect(surahTapped, isTrue);
-        expect(tappedSurahId, equals(1));
-      },
-    );
-
-    testWidgets(
-      'GIVEN surahs are loaded '
-      'WHEN user taps on Al-Baqara '
-      'THEN the correct surah ID is passed',
-      (tester) async {
-        var tappedSurahId = 0;
-
-        await tester.pumpWidget(
-          ProviderScope(
-            overrides: [
-              dioHelperProvider.overrideWithValue(mockDioHelper),
-              fetchAllChaptersProvider.overrideWith((ref) async => fakeSurahs),
-            ],
-            child: MaterialApp(
-              home: Scaffold(
-                body: _TestSurahGridWithCallback(
-                  onSurahTap: (id) {
-                    tappedSurahId = id;
-                  },
-                ),
-              ),
-            ),
-          ),
-        );
-
-        await tester.pumpAndSettle();
-
-        // Act: Tap on Al-Baqara
-        await tester.tap(find.text('البقرة'));
-        await tester.pumpAndSettle();
-
-        // Assert
-        expect(tappedSurahId, equals(2));
-      },
-    );
+      // Assert
+      expect(tappedSurahId, equals(2));
+    });
   });
 
   group('AudioState Unit Tests', () {
@@ -269,9 +259,7 @@ void main() {
 
     test('formats 1:30:45 correctly', () {
       expect(
-        _formatDuration(
-          const Duration(hours: 1, minutes: 30, seconds: 45),
-        ),
+        _formatDuration(const Duration(hours: 1, minutes: 30, seconds: 45)),
         '1:30:45',
       );
     });
@@ -356,5 +344,3 @@ String _formatDuration(Duration duration) {
   final hoursStr = hours > 0 ? '$hours:' : '';
   return '$hoursStr${twoDigits(minutes)}:${twoDigits(seconds)}';
 }
-
-

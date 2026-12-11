@@ -85,11 +85,12 @@ class NavigationRepository {
   }
 }
 
-final goRouterProvider = Provider.autoDispose<GoRouter>((ref) {
+final Provider<GoRouter> goRouterProvider = Provider.autoDispose<GoRouter>((
+  ref,
+) {
   final repo = ref.watch(navigationProvider);
   return repo.router;
 });
 
-final navigationProvider = Provider.autoDispose<NavigationRepository>(
-  NavigationRepository.new,
-);
+final Provider<NavigationRepository> navigationProvider =
+    Provider.autoDispose<NavigationRepository>(NavigationRepository.new);

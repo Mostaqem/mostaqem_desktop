@@ -5,6 +5,8 @@ part 'crash_report.g.dart';
 
 @riverpod
 Future<void> crashReport(Ref ref) async {
-  final data = {'user_id': 'BLANK'}; //TODO
+  final data = {
+    'user_id': 'BLANK',
+  }; // TODO(MezoPeeta): replace placeholder user id.
   await ref.watch(dioHelperProvider).postHTTP('/bug-report', data, null);
 }

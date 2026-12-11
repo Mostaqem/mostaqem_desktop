@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 
@@ -32,9 +33,7 @@ class NowPlayingManager {
           await _playerNotifier?.playPrevious();
         case 'onSeek':
           final positionMs = call.arguments as int;
-          await _playerNotifier?.handleSeek(
-            Duration(milliseconds: positionMs),
-          );
+          await _playerNotifier?.handleSeek(Duration(milliseconds: positionMs));
       }
     });
 
@@ -47,27 +46,31 @@ class NowPlayingManager {
     Duration? duration,
     String? artworkUrl,
   }) {
-    _channel.invokeMethod('updateMetadata', {
-      'title': title,
-      'artist': artist,
-      if (duration != null) 'duration': duration.inMilliseconds,
-      if (artworkUrl != null) 'artworkUrl': artworkUrl,
-    });
+    unawaited(
+      _channel.invokeMethod('updateMetadata', {
+        'title': title,
+        'artist': artist,
+        if (duration != null) 'duration': duration.inMilliseconds,
+        'artworkUrl': ?artworkUrl,
+      }),
+    );
   }
 
   void updatePlaybackState({required bool isPlaying}) {
-    _channel.invokeMethod('updatePlaybackState', {
-      'isPlaying': isPlaying,
-    });
+    unawaited(
+      _channel.invokeMethod('updatePlaybackState', {'isPlaying': isPlaying}),
+    );
   }
 
   void updatePosition({
     required Duration position,
     required Duration duration,
   }) {
-    _channel.invokeMethod('updatePosition', {
-      'position': position.inMilliseconds,
-      'duration': duration.inMilliseconds,
-    });
+    unawaited(
+      _channel.invokeMethod('updatePosition', {
+        'position': position.inMilliseconds,
+        'duration': duration.inMilliseconds,
+      }),
+    );
   }
 }

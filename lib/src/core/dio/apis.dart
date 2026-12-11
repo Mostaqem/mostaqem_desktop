@@ -1,4 +1,3 @@
-
 class APIs {
   static const baseAPIURL =
       'http://mostaqem-api-bvyyp5-988e56-161-35-30-75.traefik.me/api/v1';

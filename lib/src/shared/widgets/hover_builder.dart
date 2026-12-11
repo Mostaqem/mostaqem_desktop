@@ -1,10 +1,8 @@
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HoverBuilder extends StatefulWidget {
   const HoverBuilder({required this.builder, super.key});
 
-  // ignore: avoid_positional_boolean_parameters
   final Widget Function(bool isHovered) builder;
 
   @override
@@ -16,8 +14,8 @@ class HoverBuilderState extends State<HoverBuilder> {
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
-      onEnter: (PointerEnterEvent event) => _onHoverChanged(enabled: true),
-      onExit: (PointerExitEvent event) => _onHoverChanged(enabled: false),
+      onEnter: (event) => _onHoverChanged(enabled: true),
+      onExit: (event) => _onHoverChanged(enabled: false),
       child: widget.builder(_isHovered),
     );
   }

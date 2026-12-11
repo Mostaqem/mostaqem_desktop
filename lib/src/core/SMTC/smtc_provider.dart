@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:smtc_windows/smtc_windows.dart';
 
@@ -45,15 +46,15 @@ class SmtcManager {
     _smtc!.buttonPressStream.listen((event) {
       switch (event) {
         case PressedButton.play:
-          _playerNotifier?.player.play();
+          unawaited(_playerNotifier?.player.play());
         case PressedButton.pause:
-          _playerNotifier?.player.pause();
+          unawaited(_playerNotifier?.player.pause());
         case PressedButton.next:
-          _playerNotifier?.playNext();
+          unawaited(_playerNotifier?.playNext());
         case PressedButton.previous:
-          _playerNotifier?.playPrevious();
+          unawaited(_playerNotifier?.playPrevious());
         case PressedButton.stop:
-          _playerNotifier?.player.pause();
+          unawaited(_playerNotifier?.player.pause());
         case PressedButton.fastForward:
         case PressedButton.rewind:
         case PressedButton.record:
@@ -73,12 +74,14 @@ class SmtcManager {
     String? thumbnail,
   }) {
     if (_smtc == null) return;
-    _smtc!.updateMetadata(
-      MusicMetadata(
-        title: surah,
-        artist: reciterName,
-        albumArtist: reciterName,
-        thumbnail: thumbnail,
+    unawaited(
+      _smtc!.updateMetadata(
+        MusicMetadata(
+          title: surah,
+          artist: reciterName,
+          albumArtist: reciterName,
+          thumbnail: thumbnail,
+        ),
       ),
     );
   }
@@ -88,27 +91,31 @@ class SmtcManager {
     required Duration duration,
   }) {
     if (_smtc == null) return;
-    _smtc!.updateTimeline(
-      PlaybackTimeline(
-        startTimeMs: 0,
-        endTimeMs: duration.inMilliseconds,
-        positionMs: position.inMilliseconds,
-        minSeekTimeMs: 0,
-        maxSeekTimeMs: duration.inMilliseconds,
+    unawaited(
+      _smtc!.updateTimeline(
+        PlaybackTimeline(
+          startTimeMs: 0,
+          endTimeMs: duration.inMilliseconds,
+          positionMs: position.inMilliseconds,
+          minSeekTimeMs: 0,
+          maxSeekTimeMs: duration.inMilliseconds,
+        ),
       ),
     );
   }
 
   void updatePlaybackStatus({required bool isPlaying}) {
     if (_smtc == null) return;
-    _smtc!.setPlaybackStatus(
-      isPlaying ? PlaybackStatus.playing : PlaybackStatus.paused,
+    unawaited(
+      _smtc!.setPlaybackStatus(
+        isPlaying ? PlaybackStatus.playing : PlaybackStatus.paused,
+      ),
     );
   }
 
   void dispose() {
-    _smtc?.disableSmtc();
-    _smtc?.dispose();
+    unawaited(_smtc?.disableSmtc());
+    unawaited(_smtc?.dispose());
     _smtc = null;
     _initialized = false;
     _playerNotifier = null;

@@ -1,7 +1,7 @@
 import 'dart:developer';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 class AsyncWidget<T> extends StatelessWidget {

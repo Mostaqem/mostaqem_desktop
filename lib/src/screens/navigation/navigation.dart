@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
 import 'package:mostaqem/src/core/env/env.dart';
 import 'package:mostaqem/src/core/screens/screens.dart';
@@ -30,7 +30,7 @@ class _NavigationState extends ConsumerState<Navigation> {
   @override
   void initState() {
     super.initState();
-    if (Constants.mStore == false && isProduction) {
+    if (!Constants.mStore && isProduction) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         final state = await ref.read(checkUpdateProvider.future);
         if (!mounted) return;

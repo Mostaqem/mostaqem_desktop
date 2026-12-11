@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -11,12 +12,12 @@ class SquigglyNotifier extends _$SquigglyNotifier {
   }
 
   void toggle({required bool value}) {
-    if (value == true) {
+    if (value) {
       state = true;
-      CacheHelper.setBool('squiggly', value: true);
+      unawaited(CacheHelper.setBool('squiggly', value: true));
       return;
     }
     state = false;
-    CacheHelper.remove('squiggly');
+    unawaited(CacheHelper.remove('squiggly'));
   }
 }

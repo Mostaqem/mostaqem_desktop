@@ -1,10 +1,10 @@
+// Parses untyped JSON from the Quran APIs.
 // ignore_for_file: avoid_dynamic_calls, inference_failure_on_untyped_parameter
 
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/apis.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
 import 'package:mostaqem/src/core/utils/arabic_normalizer.dart';
-import 'package:mostaqem/src/core/env/env.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/repository/lyrics.dart';
@@ -39,15 +39,17 @@ Future<List<Surah>> searchChapters(Ref ref, {String? query}) async {
   }
   final normalizedQuery = normalizeArabic(query.toLowerCase());
   final existingSurahs = surahs
-      .where((surah) =>
-          normalizeArabic(surah.name.toLowerCase()).contains(normalizedQuery))
+      .where(
+        (surah) =>
+            normalizeArabic(surah.name.toLowerCase()).contains(normalizedQuery),
+      )
       .toList();
 
   return existingSurahs;
 }
 
 /// Fetches chapter by [id]
-@riverpod
+@Riverpod(keepAlive: true)
 Future<Surah> fetchChapterById(Ref ref, {required int id}) async {
   final surahs = await ref.read(fetchAllChaptersProvider.future);
   final existingSurah = surahs.where((surah) => surah.id == id).single;
@@ -55,8 +57,8 @@ Future<Surah> fetchChapterById(Ref ref, {required int id}) async {
   return existingSurah;
 }
 
-/// Fetches audio for chapter by [chapterNumber] and [reciterID]
-@riverpod
+/// Fetches audio for chapter by [chapterNumber] and [reciter]
+@Riverpod(keepAlive: true)
 Future<({String url, int recitationID})> fetchAudioForChapter(
   Ref ref, {
   required int chapterNumber,

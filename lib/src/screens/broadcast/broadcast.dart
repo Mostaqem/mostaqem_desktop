@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/broadcast/repository/broadcast_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
@@ -96,12 +97,14 @@ class BroadcastScreen extends ConsumerWidget {
                           ).colorScheme.onPrimaryContainer,
                           trailing: const Icon(Icons.play_arrow),
                           onTap: () {
-                            ref
-                                .read(playerProvider.notifier)
-                                .playBroadcast(
-                                  data[index].url,
-                                  data[index].name,
-                                );
+                            unawaited(
+                              ref
+                                  .read(playerProvider.notifier)
+                                  .playBroadcast(
+                                    data[index].url,
+                                    data[index].name,
+                                  ),
+                            );
                           },
                         );
                       },

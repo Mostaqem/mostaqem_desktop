@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/home/data/search_history_item.dart';
 import 'package:mostaqem/src/screens/home/providers/search_history_provider.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
@@ -62,7 +63,7 @@ class _AnimatedHintSearchBarState extends ConsumerState<AnimatedHintSearchBar> {
       viewOnChanged: (value) {
         context.pop();
       },
-      builder: (BuildContext context, SearchController controller) {
+      builder: (context, controller) {
         return SearchBar(
           controller: controller,
           onTap: () {
@@ -79,7 +80,7 @@ class _AnimatedHintSearchBarState extends ConsumerState<AnimatedHintSearchBar> {
           hintText: widget.hintTexts[_currentHintIndex],
         );
       },
-      suggestionsBuilder: (BuildContext context, SearchController controller) {
+      suggestionsBuilder: (context, controller) {
         return historyAsync.when(
           data: (history) {
             if (history.isEmpty) {

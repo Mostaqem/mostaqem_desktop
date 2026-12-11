@@ -1,10 +1,11 @@
+import 'dart:async';
 import 'dart:developer';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/shared/device/device_repository.dart';
@@ -37,7 +38,7 @@ class AppMenuBar extends ConsumerWidget {
                 );
                 if (!context.mounted) return;
 
-                return showAdaptiveDialog(
+                return await showAdaptiveDialog(
                   context: context,
                   builder: (context) => AlertDialog(
                     shape: RoundedRectangleBorder(
@@ -46,7 +47,9 @@ class AppMenuBar extends ConsumerWidget {
                     actions: [
                       TextButton(
                         onPressed: () {
-                          ref.read(goRouterProvider).push('/licenses');
+                          unawaited(
+                            ref.read(goRouterProvider).push('/licenses'),
+                          );
                         },
                         child: Text(context.tr.licenses),
                       ),
@@ -179,7 +182,7 @@ Future<void> checkUpdateDialog(BuildContext context, WidgetRef ref) async {
   final updateAvailable = updateState == UpdateState.available;
   if (!context.mounted) return;
 
-  return showDialog(
+  return await showDialog(
     context: context,
     builder: (context) => AlertDialog(
       content: updateAvailable

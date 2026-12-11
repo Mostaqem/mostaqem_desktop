@@ -1,12 +1,13 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/fullscreen/widgets/full_screen_controls.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/repository/download_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
-import 'package:mostaqem/src/screens/navigation/widgets/player/broadcast/Playing_broadcast.dart';
+import 'package:mostaqem/src/screens/navigation/widgets/player/broadcast/playing_broadcast.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/download_manager.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/play_controls.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/playing_surah.dart';
@@ -68,7 +69,7 @@ class _NormalPlayerState extends ConsumerState<NormalPlayer> {
                       if (album != null) {
                         final uri = Uri.parse(album.url);
                         final params = ShareParams(uri: uri, title: 'Share');
-                        SharePlus.instance.share(params);
+                        unawaited(SharePlus.instance.share(params));
                       }
                     },
                   ),

@@ -1,7 +1,8 @@
+import 'dart:async';
 import 'package:context_menus/context_menus.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/theme/theme.dart';
 import 'package:mostaqem/src/screens/home/data/search_history_item.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
@@ -102,6 +103,9 @@ class _SearchResultsState extends State<SearchResults> {
                         itemBuilder: (context, index) {
                           final currentPlaying =
                               currentSurah?.id == data[index].id;
+                          final revelation = data[index].revelationPlace == 1
+                              ? 'مكية'
+                              : 'مدنية';
                           return _FadeInListItem(
                             delay: Duration(milliseconds: index * 50),
                             child: ContextMenuRegion(
@@ -128,16 +132,20 @@ class _SearchResultsState extends State<SearchResults> {
                               child: _HoverBounceItem(
                                 builder: (isHovered) => InkWell(
                                   onTap: () {
-                                    ref
-                                        .read(searchHistoryProvider.notifier)
-                                        .add(
-                                          data[index].id,
-                                          data[index].name,
-                                          SearchType.surah,
-                                        );
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .play(surahID: data[index].id);
+                                    unawaited(
+                                      ref
+                                          .read(searchHistoryProvider.notifier)
+                                          .add(
+                                            data[index].id,
+                                            data[index].name,
+                                            SearchType.surah,
+                                          ),
+                                    );
+                                    unawaited(
+                                      ref
+                                          .read(playerProvider.notifier)
+                                          .play(surahID: data[index].id),
+                                    );
                                   },
                                   child: Ink(
                                     child: ClipRSuperellipse(
@@ -174,44 +182,11 @@ class _SearchResultsState extends State<SearchResults> {
                                                       );
                                                     },
                                                 child: currentPlaying
-                                                    ? Row(
+                                                    ? _PlayingNumberBadge(
                                                         key: const ValueKey(
                                                           'playing',
                                                         ),
-                                                        children: [
-                                                          M3Container.sunny(
-                                                            width: 35,
-                                                            height: 35,
-                                                            color:
-                                                                Theme.of(
-                                                                      context,
-                                                                    )
-                                                                    .colorScheme
-                                                                    .secondary,
-                                                            child: Align(
-                                                              child: Text(
-                                                                data[index].id
-                                                                    .toString()
-                                                                    .toArabicNumbers,
-                                                                textAlign:
-                                                                    .center,
-                                                                style: TextStyle(
-                                                                  fontWeight:
-                                                                      .bold,
-                                                                  fontFamily:
-                                                                      AppTheme
-                                                                          .secondFontFamily,
-                                                                  color: Theme.of(
-                                                                    context,
-                                                                  ).colorScheme.onSecondary,
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ),
-                                                          const SizedBox(
-                                                            width: 16,
-                                                          ),
-                                                        ],
+                                                        number: data[index].id,
                                                       )
                                                     : const SizedBox.shrink(
                                                         key: ValueKey(
@@ -249,10 +224,7 @@ class _SearchResultsState extends State<SearchResults> {
                                                         ).colorScheme.primary,
                                                       ),
                                                       Text(
-                                                        data[index].revelationPlace ==
-                                                                1
-                                                            ? 'مكية'
-                                                            : 'مدنية',
+                                                        revelation,
                                                         style: TextStyle(
                                                           color: Theme.of(
                                                             context,
@@ -333,20 +305,24 @@ class _SearchResultsState extends State<SearchResults> {
                               data[index].id == currentReciter?.id;
                           return InkWell(
                             onTap: () {
-                              ref
-                                  .read(searchHistoryProvider.notifier)
-                                  .add(
-                                    data[index].id,
-                                    data[index].name,
-                                    SearchType.reciter,
-                                  );
+                              unawaited(
+                                ref
+                                    .read(searchHistoryProvider.notifier)
+                                    .add(
+                                      data[index].id,
+                                      data[index].name,
+                                      SearchType.reciter,
+                                    ),
+                              );
                               ref
                                   .read(userReciterProvider.notifier)
                                   .setReciter(data[index]);
                               final surah = ref.read(currentSurahProvider);
-                              ref
-                                  .read(playerProvider.notifier)
-                                  .play(surahID: surah!.id);
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .play(surahID: surah!.id),
+                              );
                             },
                             child: _FadeInListItem(
                               delay: Duration(milliseconds: index * 50),
@@ -471,6 +447,39 @@ class _HoverBounceItemState extends State<_HoverBounceItem> {
           );
         },
       ),
+    );
+  }
+}
+
+/// The surah number shown before the name of the surah that is playing.
+class _PlayingNumberBadge extends StatelessWidget {
+  const _PlayingNumberBadge({required this.number, super.key});
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        M3Container.sunny(
+          width: 35,
+          height: 35,
+          color: colorScheme.secondary,
+          child: Align(
+            child: Text(
+              number.toString().toArabicNumbers,
+              textAlign: .center,
+              style: TextStyle(
+                fontWeight: .bold,
+                fontFamily: AppTheme.secondFontFamily,
+                color: colorScheme.onSecondary,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 16),
+      ],
     );
   }
 }

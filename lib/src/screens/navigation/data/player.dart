@@ -58,5 +58,4 @@ class AudioState {
       isPlaying: isPlaying ?? this.isPlaying,
     );
   }
-
 }

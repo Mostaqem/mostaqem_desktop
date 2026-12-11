@@ -11,7 +11,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'lyrics_repository.g.dart';
 
 /// Provides parsed ayah timings for the current album
-@Riverpod(keepAlive: true)
+@riverpod
 Future<List<AyahTiming>?> parsedAyahTimings(Ref ref) async {
   final currentAlbum = ref.watch(currentAlbumProvider);
   if (currentAlbum == null) return null;
@@ -23,8 +23,6 @@ Future<List<AyahTiming>?> parsedAyahTimings(Ref ref) async {
     ).future,
   );
 
-  print('Got Timings: $timings');
-
   // Filter out ayah=0 (بسم الله) since it has no matching script entry.
   // Only filter if ayah=0 exists — some reciters don't include it.
   final filtered = timings.where((t) => t.ayah > 0).toList();
@@ -32,12 +30,14 @@ Future<List<AyahTiming>?> parsedAyahTimings(Ref ref) async {
 }
 
 /// Provides all ayah scripts for the current surah
-@Riverpod(keepAlive: true)
+@riverpod
 Future<List<Script>?> surahScripts(Ref ref) async {
   final currentAlbum = ref.watch(currentAlbumProvider);
   if (currentAlbum == null) return null;
 
-  return ref.watch(fetchQuranProvider(surahID: currentAlbum.surah.id).future);
+  return await ref.watch(
+    fetchQuranProvider(surahID: currentAlbum.surah.id).future,
+  );
 }
 
 /// Finds the current ayah index based on playback position using binary search.
@@ -65,7 +65,7 @@ int _findCurrentAyahIndex(List<AyahTiming> timings, int positionMs) {
 
 /// Provides the ayah number of the currently playing ayah.
 /// Returns -1 if no ayah is currently active.
-@Riverpod(keepAlive: true)
+@riverpod
 class CurrentAyahIndex extends _$CurrentAyahIndex {
   int _lastLoggedAyah = -1;
 

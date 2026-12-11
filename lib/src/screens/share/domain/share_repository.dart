@@ -2,9 +2,9 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -170,15 +170,16 @@ class ShareRepository {
   }
 
   Future<void> _saveImage(Uint8List pngBytes) async {
-    final savePath = await FilePicker.platform.saveFile(
+    // file_picker writes the bytes itself and returns null when canceled.
+    final saved = await FilePicker.saveFile(
       dialogTitle: 'Save Image',
       initialDirectory: (await getApplicationDocumentsDirectory()).path,
       fileName: 'mostaqem_${DateTime.now().millisecondsSinceEpoch}.png',
-      type: FileType.image,
+      bytes: pngBytes,
+      mimeType: 'image/png',
     );
 
-    if (savePath != null) {
-      await File(savePath).writeAsBytes(pngBytes);
+    if (saved != null) {
       if (context.mounted) {
         appSnackBar(context, message: 'لقد تم حفظ الصورة بنجاح');
       }
@@ -186,6 +187,6 @@ class ShareRepository {
   }
 
   double _calculateFontSize(ui.Image image) {
-    return image.width * 0.03; //TODO: ADjust Size
+    return image.width * 0.03; // TODO(MezoPeeta): Adjust size.
   }
 }

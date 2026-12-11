@@ -1,10 +1,9 @@
-import 'dart:ui' as ui;
-
+import 'dart:async';
 import 'package:context_menus/context_menus.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/repository/download_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
@@ -37,7 +36,7 @@ class SurahWidget extends ConsumerWidget {
     } else if (currentSurah && downloadState == null || isHovered) {
       return Theme.of(context).colorScheme.primary;
     }
-    //TODO: Fix show Surah that is downloaded
+    // TODO(MezoPeeta): Fix show Surah that is downloaded.
     return Theme.of(context).colorScheme.primaryContainer;
   }
 
@@ -69,7 +68,7 @@ class SurahWidget extends ConsumerWidget {
       child: surahs.when(
         data: (data) {
           return GridView.builder(
-            cacheExtent: 100,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(100),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 160,
             ),
@@ -226,9 +225,15 @@ class SurahWidget extends ConsumerWidget {
                                           PopupMenuItem<String>(
                                             child: const Text('اضافة التالي'),
                                             onTap: () {
-                                              ref
-                                                  .read(playerProvider.notifier)
-                                                  .addItemNext(data[index].id);
+                                              unawaited(
+                                                ref
+                                                    .read(
+                                                      playerProvider.notifier,
+                                                    )
+                                                    .addItemNext(
+                                                      data[index].id,
+                                                    ),
+                                              );
                                             },
                                           ),
                                           PopupMenuItem<String>(
@@ -236,11 +241,15 @@ class SurahWidget extends ConsumerWidget {
                                               'اضافة في قائمة التشغيل',
                                             ),
                                             onTap: () {
-                                              ref
-                                                  .read(playerProvider.notifier)
-                                                  .addToQueue(
-                                                    surahID: data[index].id,
-                                                  );
+                                              unawaited(
+                                                ref
+                                                    .read(
+                                                      playerProvider.notifier,
+                                                    )
+                                                    .addToQueue(
+                                                      surahID: data[index].id,
+                                                    ),
+                                              );
                                             },
                                           ),
                                           PopupMenuItem<String>(
@@ -293,9 +302,11 @@ class SurahWidget extends ConsumerWidget {
                                           PopupMenuItem<String>(
                                             child: const Text('اقرأ السورة'),
                                             onTap: () {
-                                              context.pushNamed(
-                                                'Reading',
-                                                extra: data[index],
+                                              unawaited(
+                                                context.pushNamed(
+                                                  'Reading',
+                                                  extra: data[index],
+                                                ),
                                               );
                                             },
                                           ),
@@ -345,7 +356,7 @@ class SurahWidget extends ConsumerWidget {
             },
           );
         },
-        error: (e, __) {
+        error: (e, _) {
           debugPrint('Error: $e');
           return Padding(
             padding: const EdgeInsets.all(8),
@@ -369,7 +380,7 @@ class SurahWidget extends ConsumerWidget {
         },
         loading: () {
           return GridView.builder(
-            cacheExtent: 100,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(100),
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 160,
             ),

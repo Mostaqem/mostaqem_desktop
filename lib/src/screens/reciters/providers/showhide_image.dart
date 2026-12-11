@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -12,12 +13,12 @@ class HideReciterImage extends _$HideReciterImage {
   }
 
   void toggle() {
-    if (state == true) {
+    if (state) {
       state = false;
-      CacheHelper.setBool('hideReciterImage', value: false);
+      unawaited(CacheHelper.setBool('hideReciterImage', value: false));
     } else {
       state = true;
-      CacheHelper.setBool('hideReciterImage', value: true);
+      unawaited(CacheHelper.setBool('hideReciterImage', value: true));
     }
   }
 }
