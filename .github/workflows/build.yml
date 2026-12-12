@@ -3,6 +3,11 @@ on:
   push:
     branches:
       - main
+  # Build every platform on PRs too, to catch breakage before merging.
+  # The Release steps skip PRs, so only main makes the draft release.
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -44,6 +49,7 @@ jobs:
         shell: cmd
 
       - name: Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           draft: true
@@ -146,6 +152,7 @@ jobs:
           tar czf mostaqem-linux-x86_64.tar.gz -C AppDir/ .
 
       - name: Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           draft: true
@@ -208,6 +215,7 @@ jobs:
         run: sh ./dmg-creator/build_macos.sh
 
       - name: Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           draft: true
