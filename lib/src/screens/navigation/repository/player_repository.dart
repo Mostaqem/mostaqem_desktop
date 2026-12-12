@@ -7,6 +7,7 @@ import 'package:mostaqem/src/core/SMTC/smtc_provider.dart';
 import 'package:mostaqem/src/core/discord/discord_provider.dart';
 import 'package:mostaqem/src/core/mpris/mpris_repository.dart';
 import 'package:mostaqem/src/core/now_playing/now_playing_manager.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
@@ -321,6 +322,11 @@ class PlayerNotifier extends _$PlayerNotifier {
           recitationID: recitationID,
         );
     await _openAlbum(album);
+    captureEvent('surah_played', {
+      'surah_id': album.surah.id,
+      'reciter_id': album.reciter.id,
+      'recitation_id': album.recitationID,
+    });
   }
 
   Future<void> playYoutube({required String url, required String title}) async {
@@ -413,6 +419,11 @@ class PlayerNotifier extends _$PlayerNotifier {
         },
       ),
     );
+    captureEvent('surah_added_to_queue', {
+      'surah_id': album.surah.id,
+      'reciter_id': album.reciter.id,
+      'position': 'end',
+    });
   }
 
   Future<void> shuffle() async {
@@ -454,6 +465,11 @@ class PlayerNotifier extends _$PlayerNotifier {
       ),
     );
     await player.move(lastIndex, player.state.playlist.index + 1);
+    captureEvent('surah_added_to_queue', {
+      'surah_id': album.surah.id,
+      'reciter_id': album.reciter.id,
+      'position': 'next',
+    });
   }
 
   Future<void> playItem(int index) async {
@@ -463,6 +479,7 @@ class PlayerNotifier extends _$PlayerNotifier {
   Future<void> playBroadcast(String url, String name) async {
     await player.open(Media(url));
     state = state.copyWith(broadcastName: name);
+    captureEvent('broadcast_played', {'broadcast_name': name});
   }
 
   Future<void> removeItem(int index) async {

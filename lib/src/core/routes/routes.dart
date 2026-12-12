@@ -9,21 +9,26 @@ import 'package:mostaqem/src/screens/reciters/reciters_screen.dart';
 import 'package:mostaqem/src/screens/settings/settings_screen.dart';
 import 'package:mostaqem/src/screens/share/share_screen.dart';
 import 'package:mostaqem/src/shared/widgets/custom_license_page.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 
 class NavigationRepository {
   NavigationRepository(this.ref);
   final Ref ref;
 
   final router = GoRouter(
+    observers: [PosthogObserver()],
     routes: [
       GoRoute(
+        name: 'Home',
         path: '/',
         routes: [
           GoRoute(
+            name: 'Reciters',
             path: 'reciters',
             builder: (context, state) => const RecitersScreen(),
           ),
           GoRoute(
+            name: 'Queue',
             path: 'queue',
             builder: (context, state) => const QueueScreen(),
           ),
@@ -48,14 +53,17 @@ class NavigationRepository {
         builder: (context, state) => const Navigation(),
       ),
       GoRoute(
+        name: 'Licenses',
         path: '/licenses',
         builder: (context, state) => const AppLicensePage(),
       ),
       GoRoute(
+        name: 'Settings',
         path: '/settings',
         builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
+        name: 'Special',
         path: '/special',
         builder: (context, state) => const OccasionsScreen(),
       ),

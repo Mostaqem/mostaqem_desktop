@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/shared/device/device_repository.dart';
@@ -136,8 +137,10 @@ class AppMenuBar extends ConsumerWidget {
             ),
             MenuItemButton(
               shortcut: const SingleActivator(LogicalKeyboardKey.f1),
-              onPressed: () =>
-                  showDialog<Dialog>(context: context, builder: helpShortcuts),
+              onPressed: () {
+                captureEvent('shortcuts_help_opened', {'source': 'menu'});
+                showDialog<Dialog>(context: context, builder: helpShortcuts);
+              },
               child: Text(context.tr.shortcuts),
             ),
             MenuItemButton(

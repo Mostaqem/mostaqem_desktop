@@ -6,6 +6,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:metadata_god/metadata_god.dart';
 import 'package:mostaqem/src/app.dart';
 import 'package:mostaqem/src/core/discord/discord_provider.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/window/app_window.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:mostaqem/src/shared/http_override/http_override.dart';
@@ -15,6 +16,7 @@ import 'package:window_manager/window_manager.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await CacheHelper.init();
+  await setupPostHog();
 
   if (await FlutterSingleInstance().isFirstInstance()) {
     HttpOverrides.global = MyHttpOverrides();

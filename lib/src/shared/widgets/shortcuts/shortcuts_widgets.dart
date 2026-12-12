@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/fullscreen_notifier.dart';
@@ -104,6 +105,7 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
         bindings[shortcut.activator] = () => exit(0);
       case ShortcutsEnum.help:
         bindings[shortcut.activator] = () {
+          captureEvent('shortcuts_help_opened', {'source': 'f1'});
           showDialog<Dialog>(context: context, builder: helpShortcuts);
         };
       case ShortcutsEnum.playNext:
@@ -123,6 +125,12 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
           }
         };
     }
+    // Counts every key press, to see which shortcuts people know about.
+    final callback = bindings[shortcut.activator]!;
+    bindings[shortcut.activator] = () {
+      captureEvent('shortcut_used', {'shortcut': shortcut.name});
+      callback();
+    };
   }
 
   return bindings;

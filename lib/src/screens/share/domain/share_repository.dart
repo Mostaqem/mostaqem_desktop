@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -180,6 +181,7 @@ class ShareRepository {
     );
 
     if (saved != null) {
+      captureEvent('share_image_saved');
       if (context.mounted) {
         appSnackBar(context, message: 'لقد تم حفظ الصورة بنجاح');
       }

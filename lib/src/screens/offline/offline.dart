@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/screens/screens.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
@@ -157,6 +158,7 @@ Future<void> _confirmDelete(
   if (confirmed != true) return;
   try {
     await ref.read(offlineRepo).deleteAudio(album.url);
+    captureEvent('download_deleted');
     ref
       ..invalidate(getLocalAudioProvider)
       ..invalidate(downloadedFilesProvider);

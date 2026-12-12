@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:metadata_god/metadata_god.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/download_manager.dart';
@@ -57,6 +58,7 @@ class DownloadAudio extends _$DownloadAudio {
     final downloadPath = ref.read(downloadDestinationProvider).requireValue;
     final recitationID = ref.read(currentRecitationProvider);
     final currentReciter = ref.read(currentReciterProvider);
+    var failed = false;
     if (recitationID == null || currentReciter == null) {
       return;
     }
@@ -115,6 +117,17 @@ class DownloadAudio extends _$DownloadAudio {
         })
         .catchError((Object e) {
           log('[Error Downloading]', error: e);
+          failed = true;
+          logError('surah download failed', {
+            'surah_id': surahID,
+            'reciter_id': album.reciter.id,
+            'error_type': e.runtimeType.toString(),
+          });
+          captureEvent('surah_download_failed', {
+            'surah_id': surahID,
+            'reciter_id': album.reciter.id,
+            'error_type': e.runtimeType.toString(),
+          });
           state = state!.copyWith(downloadState: DownloadState.cancelled);
           cancelToken.cancel();
           return Response<dynamic>(
@@ -122,6 +135,17 @@ class DownloadAudio extends _$DownloadAudio {
             statusCode: 500,
           );
         });
+    if (!failed) {
+      logInfo('surah download completed', {
+        'surah_id': surahID,
+        'reciter_id': album.reciter.id,
+      });
+      captureEvent('surah_download_completed', {
+        'surah_id': surahID,
+        'reciter_id': album.reciter.id,
+        'recitation_id': album.recitationID,
+      });
+    }
     state = null;
   }
 
@@ -176,6 +200,11 @@ class DownloadAudio extends _$DownloadAudio {
             log('[Error Writing metadata]', error: e);
           }
         });
+    captureEvent('surah_download_completed', {
+      'surah_id': surahID,
+      'reciter_id': album.reciter.id,
+      'recitation_id': album.recitationID,
+    });
     state = null;
   }
 

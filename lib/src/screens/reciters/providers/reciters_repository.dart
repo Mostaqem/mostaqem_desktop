@@ -6,6 +6,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mostaqem/src/core/dio/apis.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/utils/arabic_normalizer.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 import 'package:mostaqem/src/screens/reciters/providers/default_reciter.dart';
@@ -112,5 +113,6 @@ class UserReciter extends _$UserReciter {
   /// [reciter] - The new [Reciter] to set as the current one.
   void setReciter(Reciter reciter) {
     state = reciter;
+    captureEvent('reciter_selected', {'reciter_id': reciter.id});
   }
 }

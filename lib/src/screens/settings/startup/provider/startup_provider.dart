@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -39,6 +40,7 @@ class StartupNotifier extends _$StartupNotifier {
       state = const AsyncData('ابدا');
       launchAtLogin?.disable();
     }
+    captureEvent('launch_at_login_changed', {'enabled': value == 'دائما'});
     launchAtLogin?.dispose();
   }
 }

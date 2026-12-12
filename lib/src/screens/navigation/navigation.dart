@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
 import 'package:mostaqem/src/core/env/env.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/screens/screens.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/fullscreen/full_screen.dart';
@@ -152,8 +153,14 @@ class RightSide extends ConsumerWidget {
               ),
             ],
             selectedIndex: screenIndex,
-            onDestinationSelected: (value) =>
-                ref.read(indexScreenProvider.notifier).state = value,
+            onDestinationSelected: (value) {
+              ref.read(indexScreenProvider.notifier).state = value;
+              // Fixed English names: the tab labels are translated.
+              captureScreen(
+                const ['home', 'downloads'].elementAtOrNull(value) ??
+                    'tab_$value',
+              );
+            },
           ),
         ),
       ),

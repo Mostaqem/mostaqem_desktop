@@ -23,6 +23,8 @@ jobs:
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
           UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
+          POSTHOG_PROJECT_TOKEN=${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST=https://us.i.posthog.com
           "@
           $envContent | Out-File -FilePath .env -Encoding ascii
         shell: pwsh
@@ -81,6 +83,8 @@ jobs:
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
           UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
+          POSTHOG_PROJECT_TOKEN=${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST=https://us.i.posthog.com
           EOF
 
       - run: flutter pub get
@@ -171,6 +175,8 @@ jobs:
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
           UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
+          POSTHOG_PROJECT_TOKEN=${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST=https://us.i.posthog.com
           EOF
 
       - name: Set up Flutter

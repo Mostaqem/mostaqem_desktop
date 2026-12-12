@@ -6,4 +6,8 @@ class Constants {
   static String unsplashAccessKey = const String.fromEnvironment(
     'UNSPLASH_ACCESS_KEY',
   );
+  static String posthogProjectToken = const String.fromEnvironment(
+    'POSTHOG_PROJECT_TOKEN',
+  );
+  static String posthogHost = const String.fromEnvironment('POSTHOG_HOST');
 }

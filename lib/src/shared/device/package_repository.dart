@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:github/github.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/shared/internet_checker/network_checker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -55,6 +56,7 @@ class PackageRepository {
       _githubRepoSlug,
     );
 
+    captureEvent('update_download_clicked');
     final os = Platform.operatingSystem;
     String? installUrl;
 
