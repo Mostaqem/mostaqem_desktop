@@ -25,6 +25,18 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 part 'player_repository.g.dart';
 
+/// `m:ss`-style time for the player: `01:05`, or `1:30:45` past an hour.
+String formatDuration(Duration duration) {
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60);
+  final seconds = duration.inSeconds.remainder(60);
+
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+  final hoursStr = hours > 0 ? '$hours:' : '';
+  return '$hoursStr${twoDigits(minutes)}:${twoDigits(seconds)}';
+}
+
 @riverpod
 class PlayerNotifier extends _$PlayerNotifier {
   final player = Player();
@@ -250,20 +262,6 @@ class PlayerNotifier extends _$PlayerNotifier {
         }
       }
     });
-  }
-
-  String formatDuration(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
-    final seconds = duration.inSeconds.remainder(60);
-
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-
-    final hoursStr = hours > 0 ? '$hours:' : '';
-    final minutesStr = twoDigits(minutes);
-    final secondsStr = twoDigits(seconds);
-
-    return '$hoursStr$minutesStr:$secondsStr';
   }
 
   bool isFirstChapter() => state.queueIndex == 0;
@@ -550,10 +548,6 @@ class PlayerNotifier extends _$PlayerNotifier {
     final currentTime = formatDuration(state.position);
     final durationTime = formatDuration(state.duration);
     return (currentTime: currentTime, durationTime: durationTime);
-  }
-
-  bool isChapterInQueue(int id) {
-    return state.queue.any((album) => album.surah.id == id);
   }
 
   Future<void> _checkAndPreload(

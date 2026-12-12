@@ -124,7 +124,9 @@ String installChannel({
       if (Constants.mStore || executable.contains(r'\WindowsApps\')) {
         return 'microsoft_store';
       }
-      final dir = File(executable).parent.path;
+      // By string, not File.parent: tests run this on non-Windows hosts.
+      final cut = executable.lastIndexOf(r'\');
+      final dir = cut < 0 ? '.' : executable.substring(0, cut);
       return exists('$dir\\unins000.exe') ? 'installer' : 'zip';
     case 'linux':
       if (environment.containsKey('FLATPAK_ID')) return 'flatpak';

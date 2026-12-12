@@ -28,5 +28,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # *.g.dart and *.freezed.dart are git-ignored; generate them like build.yml.
+      - run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Run tests
         run: flutter test .

@@ -1,8 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/screens/home/widgets/animated_hint_search_bar.dart';
+import 'package:mostaqem/src/shared/I10n/app_localizations.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_enum.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_widgets.dart';
 
@@ -97,5 +100,86 @@ void main() {
       ),
     );
     expect(bindings, hasLength(ShortcutsEnum.values.length));
+  });
+
+  testWidgets('arrows and Esc reach a focused text field', (tester) async {
+    final fired = <ShortcutsEnum>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => CallbackShortcuts(
+          bindings: {
+            for (final s in [
+              ShortcutsEnum.playNext,
+              ShortcutsEnum.playPrevious,
+              ShortcutsEnum.exitFullscreen,
+            ])
+              s.activator: () => fired.add(s),
+          },
+          child: child!,
+        ),
+        home: const Material(child: TextField()),
+      ),
+    );
+
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(fired, isEmpty, reason: 'they move the cursor while typing');
+
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    expect(fired, [
+      ShortcutsEnum.playNext,
+      ShortcutsEnum.playPrevious,
+      ShortcutsEnum.exitFullscreen,
+    ]);
+  });
+
+  testWidgets('F1 through the real bindings opens the shortcuts list', (
+    tester,
+  ) async {
+    // Same layout as app.dart: AppShortcuts in the router's builder, above
+    // its Navigator. Also proves the usage-tracking wrapper still runs the
+    // real action.
+    // A desktop-sized window: the dialog keeps 300 px margins on each side.
+    await tester.binding.setSurfaceSize(const Size(1280, 780));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final router = GoRouter(
+      routes: [GoRoute(path: '/', builder: (_, _) => const SizedBox())],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [goRouterProvider.overrideWithValue(router)],
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('ar'),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) =>
+              AppShortcuts(child: Focus(autofocus: true, child: child!)),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('الاختصارات'), findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+    await tester.pumpAndSettle();
+
+    expect(find.text('الاختصارات'), findsOneWidget);
+  });
+
+  test('no two shortcuts share a key combination', () {
+    final combos = {for (final s in ShortcutsEnum.values) (s.key, s.control)};
+    expect(combos, hasLength(ShortcutsEnum.values.length));
   });
 }

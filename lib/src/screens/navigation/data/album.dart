@@ -34,7 +34,8 @@ abstract class Album with _$Album {
 
 extension AlbumTilawa on Album {
   /// The tilawa (moshaf) name, from the file tags or the reciter's list.
-  String? get tilawaName =>
-      tilawa ??
-      reciter.moshaf.where((m) => m.id == recitationID).firstOrNull?.name;
+  /// An empty tag (common in files tagged by other tools) counts as missing.
+  String? get tilawaName => (tilawa?.trim().isNotEmpty ?? false)
+      ? tilawa
+      : reciter.moshaf.where((m) => m.id == recitationID).firstOrNull?.name;
 }

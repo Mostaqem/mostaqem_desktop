@@ -74,6 +74,11 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
   WidgetRef ref,
 ) {
   final bindings = <ShortcutActivator, VoidCallback>{};
+  // AppShortcuts sits above the router's Navigator, so dialogs it opens
+  // need a context from inside that Navigator.
+  BuildContext dialogContext() =>
+      ref.read(goRouterProvider).routerDelegate.navigatorKey.currentContext ??
+      context;
 
   for (final shortcut in ShortcutsEnum.values) {
     // One instance per shortcut: activators don't compare equal, so a second
@@ -97,7 +102,7 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
         bindings[activator] = () =>
             ref.read(goRouterProvider).push('/settings');
       case ShortcutsEnum.checkUpdate:
-        bindings[activator] = () => checkUpdateDialog(context, ref);
+        bindings[activator] = () => checkUpdateDialog(dialogContext(), ref);
       case ShortcutsEnum.exitFullscreen:
         bindings[activator] = () {
           if (ref.read(isFullScreenProvider)) {
@@ -109,7 +114,7 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
       case ShortcutsEnum.help:
         bindings[activator] = () {
           captureEvent('shortcuts_help_opened', {'source': 'f1'});
-          showDialog<Dialog>(context: context, builder: helpShortcuts);
+          showDialog<Dialog>(context: dialogContext(), builder: helpShortcuts);
         };
       case ShortcutsEnum.playNext:
         bindings[activator] = () =>
