@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/home/widgets/animated_hint_search_bar.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_enum.dart';
+import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_widgets.dart';
 
 void main() {
   testWidgets('Space reaches a focused text field, not play/pause', (
@@ -80,5 +81,21 @@ void main() {
     expect(bar.controller!.text, 'ال ب');
     await tester.pumpWidget(app(null));
     expect(bar.controller!.text, isEmpty);
+  });
+
+  testWidgets('every shortcut gets a binding', (tester) async {
+    // Building the real bindings once crashed the whole app (gray screen).
+    late Map<ShortcutActivator, VoidCallback> bindings;
+    await tester.pumpWidget(
+      ProviderScope(
+        child: Consumer(
+          builder: (context, ref, _) {
+            bindings = shortcutsBindings(context, ref);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(bindings, hasLength(ShortcutsEnum.values.length));
   });
 }

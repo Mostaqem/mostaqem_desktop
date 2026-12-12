@@ -76,13 +76,16 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
   final bindings = <ShortcutActivator, VoidCallback>{};
 
   for (final shortcut in ShortcutsEnum.values) {
+    // One instance per shortcut: activators don't compare equal, so a second
+    // `shortcut.activator` call would not find this entry in the map.
+    final activator = shortcut.activator;
     switch (shortcut) {
       case ShortcutsEnum.playPause:
-        bindings[shortcut.activator] = () =>
+        bindings[activator] = () =>
             unawaited(ref.read(playerProvider.notifier).handlePlayPause());
 
       case ShortcutsEnum.mute:
-        bindings[shortcut.activator] = () {
+        bindings[activator] = () {
           final volume = ref.read(playerProvider).volume;
           if (volume > 0) {
             unawaited(ref.read(playerProvider.notifier).handleVolume(0));
@@ -91,43 +94,41 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
           }
         };
       case ShortcutsEnum.settings:
-        bindings[shortcut.activator] = () =>
+        bindings[activator] = () =>
             ref.read(goRouterProvider).push('/settings');
       case ShortcutsEnum.checkUpdate:
-        bindings[shortcut.activator] = () => checkUpdateDialog(context, ref);
+        bindings[activator] = () => checkUpdateDialog(context, ref);
       case ShortcutsEnum.exitFullscreen:
-        bindings[shortcut.activator] = () {
+        bindings[activator] = () {
           if (ref.read(isFullScreenProvider)) {
             ref.read(isFullScreenProvider.notifier).toggle(value: false);
           }
         };
       case ShortcutsEnum.quit:
-        bindings[shortcut.activator] = () => exit(0);
+        bindings[activator] = () => exit(0);
       case ShortcutsEnum.help:
-        bindings[shortcut.activator] = () {
+        bindings[activator] = () {
           captureEvent('shortcuts_help_opened', {'source': 'f1'});
           showDialog<Dialog>(context: context, builder: helpShortcuts);
         };
       case ShortcutsEnum.playNext:
-        bindings[shortcut.activator] = ref
-            .read(playerProvider.notifier)
-            .playNext;
+        bindings[activator] = () =>
+            unawaited(ref.read(playerProvider.notifier).playNext());
       case ShortcutsEnum.playPrevious:
-        bindings[shortcut.activator] = ref
-            .read(playerProvider.notifier)
-            .playPrevious;
+        bindings[activator] = () =>
+            unawaited(ref.read(playerProvider.notifier).playPrevious());
       case ShortcutsEnum.repeat:
-        bindings[shortcut.activator] = ref.read(playerProvider.notifier).loop;
+        bindings[activator] = () => ref.read(playerProvider.notifier).loop();
       case ShortcutsEnum.enterFullscreen:
-        bindings[shortcut.activator] = () {
+        bindings[activator] = () {
           if (!ref.read(isFullScreenProvider)) {
             ref.read(isFullScreenProvider.notifier).toggle(value: true);
           }
         };
     }
     // Counts every key press, to see which shortcuts people know about.
-    final callback = bindings[shortcut.activator]!;
-    bindings[shortcut.activator] = () {
+    final callback = bindings[activator]!;
+    bindings[activator] = () {
       captureEvent('shortcut_used', {'shortcut': shortcut.name});
       callback();
     };
