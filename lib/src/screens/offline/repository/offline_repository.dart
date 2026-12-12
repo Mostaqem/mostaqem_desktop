@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -9,24 +10,25 @@ import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 import 'package:mostaqem/src/screens/settings/providers/download_cache.dart';
+import 'package:path/path.dart' as p;
 
 class OfflineRepository {
   OfflineRepository(this.ref);
   final Ref ref;
 
+  /// Top level only: the app saves downloads there as `<id>.mp3`, and walking
+  /// a shared folder like Downloads recursively can take minutes.
   Stream<FileSystemEntity> getLocalAudio() async* {
     final downloadPath = await ref.watch(downloadDestinationProvider.future);
-    final audioFiles = <FileSystemEntity>[];
-    final path = downloadPath!;
-    final dir = Directory(path);
-    final files = dir.list(recursive: true);
-    await for (final file in files) {
-      final ext = file.path.split('.').last;
-      if (ext.contains('mp3')) {
-        audioFiles.add(file);
-      }
-    }
-    yield* Stream.fromIterable(audioFiles);
+    final dir = Directory(downloadPath!);
+    yield* dir
+        .list(followLinks: false)
+        .where(
+          (file) =>
+              file is File &&
+              p.extension(file.path) == '.mp3' &&
+              int.tryParse(p.basenameWithoutExtension(file.path)) != null,
+        );
   }
 
   Future<List<int>> getDownloadsFiles() async {
@@ -46,11 +48,7 @@ class OfflineRepository {
     try {
       final files = directory.listSync();
       for (final file in files) {
-        final filename = Platform.isWindows
-            ? file.path.split(r'\').last.split('.').first
-            : file.path.split('/').last.split('.').first;
-
-        final id = int.tryParse(filename);
+        final id = int.tryParse(p.basenameWithoutExtension(file.path));
         if (id != null) filenames.add(id);
       }
     } on Object catch (e) {
@@ -66,7 +64,13 @@ class OfflineRepository {
     final localAudios = getLocalAudio();
 
     await for (final audio in localAudios) {
-      final metadata = await MetadataGod.readMetadata(file: audio.path);
+      final Metadata metadata;
+      try {
+        metadata = await MetadataGod.readMetadata(file: audio.path);
+      } on Object catch (e) {
+        log('[Error reading metadata] ${audio.path}', error: e);
+        continue;
+      }
       if (metadata.title != null) {
         final album = Album(
           recitationID: 0,

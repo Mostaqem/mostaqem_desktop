@@ -7,7 +7,9 @@ import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/download_manager.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
+import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart';
 import 'package:mostaqem/src/screens/settings/providers/download_cache.dart';
+import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'download_repository.g.dart';
@@ -60,7 +62,7 @@ class DownloadAudio extends _$DownloadAudio {
       ).future,
     );
     final mixIDs = recitationID + surahID;
-    final savePath = '$downloadPath/$mixIDs.mp3';
+    final savePath = p.join(downloadPath!, '$mixIDs.mp3');
     final cancelToken = ref.watch(cancelTokenProvider);
     state = DownloadProgress(count: 0, total: 0);
     await Dio()
@@ -89,6 +91,9 @@ class DownloadAudio extends _$DownloadAudio {
           ref.watch(downloadHeightProvider.notifier).state = 0;
           try {
             await writeMetaData(savePath, album);
+            ref
+              ..invalidate(getLocalAudioProvider)
+              ..invalidate(isAudioDownloaded);
             ref.watch(cancelTokenProvider.notifier).state = CancelToken();
           } on Object catch (e) {
             log('[Error Writing metadata]', error: e);
@@ -114,7 +119,7 @@ class DownloadAudio extends _$DownloadAudio {
     final downloadPath = await ref.watch(downloadDestinationProvider.future);
     final surahID = ref.watch(currentSurahProvider)?.id ?? 0;
     final mixIDs = album.recitationID + surahID;
-    final savePath = '$downloadPath/$mixIDs.mp3';
+    final savePath = p.join(downloadPath!, '$mixIDs.mp3');
     final cancelToken = ref.watch(cancelTokenProvider);
     state = DownloadProgress(count: 0, total: 0);
     await Dio()
@@ -143,6 +148,9 @@ class DownloadAudio extends _$DownloadAudio {
           ref.watch(downloadHeightProvider.notifier).state = 0;
           try {
             await writeMetaData(savePath, album);
+            ref
+              ..invalidate(getLocalAudioProvider)
+              ..invalidate(isAudioDownloaded);
           } on Object catch (e) {
             log('[Error Writing metadata]', error: e);
           }

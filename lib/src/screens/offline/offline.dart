@@ -37,7 +37,8 @@ class DownloadsScreen extends ConsumerWidget {
                     value: localAudio,
                     error: (e, s) {
                       log('Offline Error', error: e, stackTrace: s);
-                      if (e is PathNotFoundException) {
+                      // Missing folder, or no access to it (sandbox, ACLs).
+                      if (e is FileSystemException) {
                         return Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,

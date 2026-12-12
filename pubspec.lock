@@ -860,6 +860,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.2"
+  macos_secure_bookmarks:
+    dependency: "direct main"
+    description:
+      name: macos_secure_bookmarks
+      sha256: a63bfaa715dc917158cfc7a5dfab2e323ecfa064e4ddba7f33095c56f56ffd17
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.0"
   matcher:
     dependency: transitive
     description:
@@ -1078,7 +1086,7 @@ packages:
     source: hosted
     version: "4.1.0"
   path:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: path
       sha256: "75cca69d1490965be98c73ceaea117e8a04dd21217b37b292c9ddbec0d955bc5"

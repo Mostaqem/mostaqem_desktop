@@ -14,7 +14,6 @@ import 'package:mostaqem/src/screens/occasions/domain/occasions_repository.dart'
 import 'package:mostaqem/src/screens/occasions/occasions.dart';
 import 'package:mostaqem/src/shared/device/package_repository.dart';
 import 'package:mostaqem/src/shared/widgets/app_menu_bar.dart';
-import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 final isExtendedProvider = StateProvider<bool>((ref) => false);
@@ -115,14 +114,26 @@ class RightSide extends ConsumerWidget {
           borderRadius: BorderRadius.circular(12),
           child: NavigationRail(
             groupAlignment: 0,
+            labelType: NavigationRailLabelType.all,
             backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
 
             trailing: Align(
               alignment: Alignment.bottomCenter,
-              child: ToolTipIconButton(
-                message: context.tr.settings,
-                onPressed: () => context.go('/settings'),
-                icon: const Icon(Icons.settings_outlined),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      onPressed: () => context.go('/settings'),
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+                    Text(
+                      context.tr.settings,
+                      style: Theme.of(context).textTheme.labelMedium,
+                    ),
+                  ],
+                ),
               ),
             ),
             destinations: [
