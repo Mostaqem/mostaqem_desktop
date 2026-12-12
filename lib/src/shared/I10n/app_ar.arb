@@ -90,5 +90,12 @@
     "share": "نشر السورة",
     "choose_custom_color": "اختيار لون خاص",
     "use_system_color": "اختيار لون النظام",
-    "who_want_to_hear": "من تريد ان تسمع؟"
+    "who_want_to_hear": "من تريد ان تسمع؟",
+    "downloaded": "السورة محمّلة",
+    "delete": "حذف",
+    "delete_download_confirm": "حذف سورة {surah} من التحميلات؟",
+    "delete_download_failed": "تعذّر حذف الملف، أوقف تشغيله ثم حاول مرة أخرى",
+    "no_downloads_yet": "لا توجد تحميلات بعد",
+    "no_downloads_hint": "السور التي تحمّلها ستظهر هنا للاستماع بدون إنترنت",
+    "browse_surahs": "تصفّح السور"
 }

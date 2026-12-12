@@ -646,6 +646,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Who do you want to hear?'**
   String get who_want_to_hear;
+
+  /// No description provided for @downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get downloaded;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @delete_download_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {surah} from your downloads?'**
+  String delete_download_confirm(String surah);
+
+  /// No description provided for @delete_download_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the file. Stop playing it and try again.'**
+  String get delete_download_failed;
+
+  /// No description provided for @no_downloads_yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloads yet'**
+  String get no_downloads_yet;
+
+  /// No description provided for @no_downloads_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Surahs you download will appear here to listen offline'**
+  String get no_downloads_hint;
+
+  /// No description provided for @browse_surahs.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse surahs'**
+  String get browse_surahs;
 }
 
 class _AppLocalizationsDelegate

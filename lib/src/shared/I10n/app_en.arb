@@ -97,5 +97,19 @@
     "share": "Share",
     "choose_custom_color": "Choose custom color",
     "use_system_color": "Use system color",
-    "who_want_to_hear": "Who do you want to hear?"
+    "who_want_to_hear": "Who do you want to hear?",
+    "downloaded": "Downloaded",
+    "delete": "Delete",
+    "delete_download_confirm": "Delete {surah} from your downloads?",
+    "@delete_download_confirm": {
+        "placeholders": {
+            "surah": {
+                "type": "String"
+            }
+        }
+    },
+    "delete_download_failed": "Couldn't delete the file. Stop playing it and try again.",
+    "no_downloads_yet": "No downloads yet",
+    "no_downloads_hint": "Surahs you download will appear here to listen offline",
+    "browse_surahs": "Browse surahs"
 }

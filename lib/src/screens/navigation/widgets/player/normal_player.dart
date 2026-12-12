@@ -1,10 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/fullscreen/widgets/full_screen_controls.dart';
-import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/repository/download_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/broadcast/playing_broadcast.dart';
@@ -27,25 +27,21 @@ class NormalPlayer extends ConsumerStatefulWidget {
 }
 
 class _NormalPlayerState extends ConsumerState<NormalPlayer> {
-  final List<Album> downloadedAlbums = [];
-
-  bool isBtnVisible(Album? album) {
-    final isOffline = ref.watch(currentAlbumProvider)?.isLocal ?? false;
-    if (isOffline) {
-      return false;
-    }
-
-    if (downloadedAlbums.contains(album)) {
-      return false;
-    }
-    final isDownloaded = ref.watch(isAudioDownloaded).value ?? false;
-    return !isDownloaded;
-  }
-
   @override
   Widget build(BuildContext context) {
     final album = ref.watch(playerProvider.select((value) => value.album));
     final isBroadcast = ref.watch(isBroadcastProvider);
+    final downloaded = ref.watch(downloadedFilesProvider).value ?? const {};
+    final isDownloaded =
+        album != null &&
+        (album.isLocal ||
+            downloaded.contains(
+              downloadFileName(
+                reciterID: album.reciter.id,
+                recitationID: album.recitationID,
+                surahID: album.surah.id,
+              ),
+            ));
 
     return Padding(
       padding: const EdgeInsets.all(8),
@@ -90,31 +86,34 @@ class _NormalPlayerState extends ConsumerState<NormalPlayer> {
                           .goNamed('Reading', extra: surah);
                     },
                   ),
-                  MenuItemButton(
-                    leadingIcon: const Icon(Icons.download_outlined),
-                    child: Text(context.tr.download),
-                    onPressed: () async {
-                      final height = ref.read(downloadHeightProvider);
-                      if (height == 100) {
-                        ref.read(downloadHeightProvider.notifier).state = 0;
-                      } else {
-                        ref.read(downloadHeightProvider.notifier).state = 100;
-                      }
-                      ref.read(downloadSurahProvider.notifier).state =
-                          album!.surah;
-                      final downloadState = ref
-                          .read(downloadAudioProvider)
-                          ?.downloadState;
-                      if (downloadState != DownloadState.downloading) {
-                        await ref
-                            .read(downloadAudioProvider.notifier)
-                            .download();
-                      }
-                      setState(() {
-                        downloadedAlbums.add(album);
-                      });
-                    },
-                  ),
+                  if (isDownloaded)
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.download_done),
+                      child: Text(context.tr.downloaded),
+                    )
+                  else
+                    MenuItemButton(
+                      leadingIcon: const Icon(Icons.download_outlined),
+                      child: Text(context.tr.download),
+                      onPressed: () async {
+                        final height = ref.read(downloadHeightProvider);
+                        if (height == 100) {
+                          ref.read(downloadHeightProvider.notifier).state = 0;
+                        } else {
+                          ref.read(downloadHeightProvider.notifier).state = 100;
+                        }
+                        ref.read(downloadSurahProvider.notifier).state =
+                            album!.surah;
+                        final downloadState = ref
+                            .read(downloadAudioProvider)
+                            ?.downloadState;
+                        if (downloadState != DownloadState.downloading) {
+                          await ref
+                              .read(downloadAudioProvider.notifier)
+                              .download();
+                        }
+                      },
+                    ),
                 ],
                 builder: (context, controller, child) {
                   return IconButton(

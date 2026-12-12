@@ -15,6 +15,9 @@ abstract class Album with _$Album {
     @Default(0) int position,
     @Default(0) int duration,
     @Default(false) bool isLocal,
+
+    /// Tilawa name saved in a downloaded file's tags; null when streaming.
+    String? tilawa,
   }) = _Album;
 
   factory Album.fromJson(Map<String, dynamic> json) => _$AlbumFromJson(json);
@@ -27,4 +30,11 @@ abstract class Album with _$Album {
       recitationID: extras['recitationID'] as int,
     );
   }
+}
+
+extension AlbumTilawa on Album {
+  /// The tilawa (moshaf) name, from the file tags or the reciter's list.
+  String? get tilawaName =>
+      tilawa ??
+      reciter.moshaf.where((m) => m.id == recitationID).firstOrNull?.name;
 }

@@ -8,6 +8,7 @@ import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/download_manager.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart';
+import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart';
 import 'package:mostaqem/src/screens/settings/providers/download_cache.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -24,10 +25,14 @@ class DownloadProgress {
     required this.count,
     required this.total,
     this.downloadState = DownloadState.pending,
+    this.album,
   });
   final int count;
   final int total;
   DownloadState downloadState;
+
+  /// What is being downloaded, with its tilawa name filled in.
+  final Album? album;
 
   DownloadProgress copyWith({
     int? count,
@@ -37,6 +42,7 @@ class DownloadProgress {
     count: count ?? this.count,
     total: total ?? this.total,
     downloadState: downloadState ?? this.downloadState,
+    album: album,
   );
 }
 
@@ -48,23 +54,31 @@ class DownloadAudio extends _$DownloadAudio {
   }
 
   Future<void> downloadSurah({required int surahID}) async {
-    final downloadPath = ref.watch(downloadDestinationProvider).requireValue;
-    final recitationID = ref.watch(currentRecitationProvider);
-    final currentReciter = ref.watch(currentReciterProvider);
+    final downloadPath = ref.read(downloadDestinationProvider).requireValue;
+    final recitationID = ref.read(currentRecitationProvider);
+    final currentReciter = ref.read(currentReciterProvider);
     if (recitationID == null || currentReciter == null) {
       return;
     }
-    final album = await ref.watch(
-      fetchAlbumProvider(
-        chapterNumber: surahID,
-        recitationID: recitationID,
-        reciter: currentReciter,
-      ).future,
+    final album = await _withTilawa(
+      await ref.read(
+        fetchAlbumProvider(
+          chapterNumber: surahID,
+          recitationID: recitationID,
+          reciter: currentReciter,
+        ).future,
+      ),
     );
-    final mixIDs = recitationID + surahID;
-    final savePath = p.join(downloadPath!, '$mixIDs.mp3');
-    final cancelToken = ref.watch(cancelTokenProvider);
-    state = DownloadProgress(count: 0, total: 0);
+    final savePath = p.join(
+      downloadPath!,
+      downloadFileName(
+        reciterID: album.reciter.id,
+        recitationID: album.recitationID,
+        surahID: surahID,
+      ),
+    );
+    final cancelToken = ref.read(cancelTokenProvider);
+    state = DownloadProgress(count: 0, total: 0, album: album);
     await Dio()
         .download(
           album.url,
@@ -88,13 +102,13 @@ class DownloadAudio extends _$DownloadAudio {
           },
         )
         .whenComplete(() async {
-          ref.watch(downloadHeightProvider.notifier).state = 0;
+          ref.read(downloadHeightProvider.notifier).state = 0;
           try {
             await writeMetaData(savePath, album);
             ref
               ..invalidate(getLocalAudioProvider)
-              ..invalidate(isAudioDownloaded);
-            ref.watch(cancelTokenProvider.notifier).state = CancelToken();
+              ..invalidate(downloadedFilesProvider);
+            ref.read(cancelTokenProvider.notifier).state = CancelToken();
           } on Object catch (e) {
             log('[Error Writing metadata]', error: e);
           }
@@ -112,16 +126,23 @@ class DownloadAudio extends _$DownloadAudio {
   }
 
   Future<void> download() async {
-    final album = ref.watch(currentAlbumProvider);
-    if (album == null) {
+    final current = ref.read(currentAlbumProvider);
+    if (current == null) {
       return;
     }
-    final downloadPath = await ref.watch(downloadDestinationProvider.future);
-    final surahID = ref.watch(currentSurahProvider)?.id ?? 0;
-    final mixIDs = album.recitationID + surahID;
-    final savePath = p.join(downloadPath!, '$mixIDs.mp3');
-    final cancelToken = ref.watch(cancelTokenProvider);
-    state = DownloadProgress(count: 0, total: 0);
+    final album = await _withTilawa(current);
+    final downloadPath = await ref.read(downloadDestinationProvider.future);
+    final surahID = ref.read(currentSurahProvider)?.id ?? 0;
+    final savePath = p.join(
+      downloadPath!,
+      downloadFileName(
+        reciterID: album.reciter.id,
+        recitationID: album.recitationID,
+        surahID: surahID,
+      ),
+    );
+    final cancelToken = ref.read(cancelTokenProvider);
+    state = DownloadProgress(count: 0, total: 0, album: album);
     await Dio()
         .download(
           album.url,
@@ -145,12 +166,12 @@ class DownloadAudio extends _$DownloadAudio {
           },
         )
         .whenComplete(() async {
-          ref.watch(downloadHeightProvider.notifier).state = 0;
+          ref.read(downloadHeightProvider.notifier).state = 0;
           try {
             await writeMetaData(savePath, album);
             ref
               ..invalidate(getLocalAudioProvider)
-              ..invalidate(isAudioDownloaded);
+              ..invalidate(downloadedFilesProvider);
           } on Object catch (e) {
             log('[Error Writing metadata]', error: e);
           }
@@ -166,7 +187,28 @@ class DownloadAudio extends _$DownloadAudio {
         discNumber: album.surah.id,
         title: album.surah.name,
         artist: album.reciter.name,
+        album: album.tilawaName,
       ),
     );
+  }
+
+  /// [album] with its tilawa name, fetching the reciter's tilawat when the
+  /// album came without them (the default reciter has none).
+  Future<Album> _withTilawa(Album album) async {
+    if (album.tilawaName case final name?) return album.copyWith(tilawa: name);
+    try {
+      final reciter = await ref.read(
+        fetchReciterProvider(id: album.reciter.id).future,
+      );
+      return album.copyWith(
+        tilawa: reciter.moshaf
+            .where((m) => m.id == album.recitationID)
+            .firstOrNull
+            ?.name,
+      );
+    } on Object catch (e) {
+      log('[Tilawa name]', error: e);
+      return album;
+    }
   }
 }

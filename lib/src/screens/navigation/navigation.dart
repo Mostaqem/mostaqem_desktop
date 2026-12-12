@@ -69,17 +69,23 @@ class _NavigationState extends ConsumerState<Navigation> {
                     children: [
                       const WindowButtons(),
                       Expanded(
-                        child: Row(
-                          children: [
-                            RightSide(
-                              children: children,
-                              screenIndex: screenIndex,
-                            ),
-                            LeftSide(
-                              children: children,
-                              screenIndex: screenIndex,
-                            ),
-                          ],
+                        // The SizedBox below already makes room for the
+                        // player, so lists don't need its bottom padding.
+                        child: MediaQuery.removePadding(
+                          context: context,
+                          removeBottom: true,
+                          child: Row(
+                            children: [
+                              RightSide(
+                                children: children,
+                                screenIndex: screenIndex,
+                              ),
+                              LeftSide(
+                                children: children,
+                                screenIndex: screenIndex,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 100),

@@ -5,9 +5,13 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/screens/screens.dart';
+import 'package:mostaqem/src/core/translations/translations_repository.dart';
+import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
+import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:vector_graphics/vector_graphics_compat.dart';
 
@@ -59,32 +63,19 @@ class DownloadsScreen extends ConsumerWidget {
                       return const Center(child: Text('Error'));
                     },
                     data: (data) {
-                      if (data.isEmpty) {
-                        return Center(
-                          child: VectorGraphic(
-                            loader: const AssetBytesLoader(
-                              'assets/img/svg/empty_box.svg',
-                            ),
-                            width: 220,
-                            colorFilter: ColorFilter.mode(
-                              const Color.fromARGB(
-                                255,
-                                202,
-                                197,
-                                197,
-                              ).withValues(alpha: 0.5),
-                              BlendMode.modulate,
-                            ),
-                          ),
-                        );
-                      }
+                      if (data.isEmpty) return const _EmptyDownloads();
                       return ListView.separated(
                         itemCount: data.length,
                         separatorBuilder: (context, _) => const Divider(),
                         itemBuilder: (context, index) {
                           return ListTile(
                             title: Text(data[index].surah.name),
-                            subtitle: Text(data[index].reciter.name),
+                            subtitle: Text(
+                              [
+                                data[index].reciter.name,
+                                data[index].tilawaName,
+                              ].nonNulls.join(' · '),
+                            ),
                             onTap: () {
                               unawaited(
                                 ref
@@ -116,6 +107,13 @@ class DownloadsScreen extends ConsumerWidget {
                                     width: 16,
                                   ),
                                 ),
+                                ToolTipIconButton(
+                                  message: context.tr.delete,
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () => unawaited(
+                                    _confirmDelete(context, ref, data[index]),
+                                  ),
+                                ),
                               ],
                             ),
                           );
@@ -129,6 +127,79 @@ class DownloadsScreen extends ConsumerWidget {
             const SizedBox(height: 100),
           ],
         ),
+      ),
+    );
+  }
+}
+
+Future<void> _confirmDelete(
+  BuildContext context,
+  WidgetRef ref,
+  Album album,
+) async {
+  final confirmed = await showAdaptiveDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      content: Text(context.tr.delete_download_confirm(album.surah.name)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(context.tr.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(context.tr.delete),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  try {
+    await ref.read(offlineRepo).deleteAudio(album.url);
+    ref
+      ..invalidate(getLocalAudioProvider)
+      ..invalidate(downloadedFilesProvider);
+  } on FileSystemException catch (e) {
+    log('[Delete download]', error: e);
+    if (!context.mounted) return;
+    appSnackBar(context, message: context.tr.delete_download_failed);
+  }
+}
+
+class _EmptyDownloads extends ConsumerWidget {
+  const _EmptyDownloads();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
+        children: [
+          CircleAvatar(
+            radius: 48,
+            backgroundColor: colors.primaryContainer,
+            child: Icon(
+              Icons.download_for_offline_outlined,
+              size: 48,
+              color: colors.onPrimaryContainer,
+            ),
+          ),
+          Text(context.tr.no_downloads_yet, style: text.titleMedium),
+          Text(
+            context.tr.no_downloads_hint,
+            textAlign: TextAlign.center,
+            style: text.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+          ),
+          const SizedBox(height: 4),
+          FilledButton.tonal(
+            onPressed: () => ref.read(indexScreenProvider.notifier).state = 0,
+            child: Text(context.tr.browse_surahs),
+          ),
+        ],
       ),
     );
   }

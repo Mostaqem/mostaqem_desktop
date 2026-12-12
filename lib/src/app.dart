@@ -47,12 +47,23 @@ class MyApp extends ConsumerWidget {
                             if (constraints.maxWidth < 620) {
                               return child!;
                             }
+                            const playerHeight = 100.0;
+                            final padding = MediaQuery.paddingOf(context);
                             return Stack(
                               alignment: Alignment.bottomCenter,
                               children: [
-                                child!,
+                                // Pages run under the player bar; this keeps
+                                // popup menus and snack bars above it.
+                                MediaQuery(
+                                  data: MediaQuery.of(context).copyWith(
+                                    padding: padding.copyWith(
+                                      bottom: padding.bottom + playerHeight,
+                                    ),
+                                  ),
+                                  child: child!,
+                                ),
                                 const SizedBox(
-                                  height: 100,
+                                  height: playerHeight,
                                   child: PlayerWidget(),
                                 ),
                                 const DownloadManagerWidget(),
