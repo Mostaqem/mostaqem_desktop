@@ -1,9 +1,13 @@
 // Parses untyped JSON from the Quran APIs.
 // ignore_for_file: avoid_dynamic_calls, inference_failure_on_untyped_parameter
 
+import 'dart:async';
+
+import 'package:dio/dio.dart' show Options;
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/apis.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
+import 'package:mostaqem/src/core/env/env.dart';
 import 'package:mostaqem/src/core/utils/arabic_normalizer.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
@@ -138,11 +142,134 @@ Future<Surah?> fetchNextSurah(Ref ref) async {
   return await ref.read(fetchChapterByIdProvider(id: 1).future);
 }
 
-/// Fetches random image from Unsplash API
-@Riverpod(keepAlive: true)
-Future<String> fetchRandomImage(Ref ref) async {
-  final request = await ref.watch(dioHelperProvider).getHTTP('/image/random');
-  return request.data['data'];
+// Riverpod 3 retries failed providers 10x by default: that kept the UI on the
+// skeleton for ~40s and burned 10 Unsplash requests per failure (50/h quota).
+// Retrying is left to the user's retry/next button instead.
+Duration? _noRetry(int retryCount, Object error) => null;
+
+/// Random Unsplash background for fullscreen. Keeps [_buffer] more images
+/// downloaded and decoded ahead, so [next] swaps without a loader.
+@Riverpod(keepAlive: true, retry: _noRetry)
+class FetchRandomImage extends _$FetchRandomImage {
+  static const _buffer = 1;
+  static const _imageIdleTimeout = Duration(seconds: 15);
+  final _queue = <({String url, Future<bool> ready})>[];
+  Size? _queueSize;
+  var _refilling = false;
+  var _seq = 0;
+
+  @override
+  Future<String> build() async {
+    _queue.clear();
+    final urls = await _fetchUrls(_buffer + 1);
+    _queue.addAll(urls.skip(1).map((u) => (url: u, ready: _warm(u))));
+    await _warm(urls.first);
+    return urls.first;
+  }
+
+  Future<void> next() async {
+    if (_queue.isEmpty) return ref.invalidateSelf();
+    final img = _queue.removeAt(0);
+    // Window moved to another monitor: re-crop the rest for the new size.
+    if (_displaySize() != _queueSize) _queue.clear();
+    unawaited(_refill());
+    final id = ++_seq;
+    final ok = await img.ready;
+    if (id != _seq) return;
+    // Stalled or broken prefetch: skip it rather than show a blank image.
+    if (!ok) return await next();
+    state = AsyncData(img.url);
+  }
+
+  Future<void> _refill() async {
+    if (_refilling || _queue.length >= _buffer) return;
+    _refilling = true;
+    try {
+      final urls = await _fetchUrls(_buffer - _queue.length);
+      _queue.addAll(urls.map((u) => (url: u, ready: _warm(u))));
+    } on Object catch (e) {
+      // Next click falls back to invalidateSelf when the queue is empty.
+      debugPrint('Background image prefetch failed: $e');
+    } finally {
+      _refilling = false;
+    }
+  }
+
+  Future<List<String>> _fetchUrls(int count) async {
+    final size = _displaySize();
+    final request = await ref
+        .read(dioHelperProvider)
+        .getHTTP(
+          '/photos/random?collections=mCxOIZM8G8A'
+          '&topics=6sMVjTLSkeQ,mqgMJzgvG_U&content_filter=low&count=$count',
+          baseAPI: APIs.unsplashAPI,
+          options: Options(
+            headers: {
+              'Authorization': 'Client-ID ${Constants.unsplashAccessKey}',
+            },
+          ),
+        );
+    _queueSize = size;
+    // Unsplash crops server-side to the monitor shape (imgix params on raw).
+    final w = size.width.round();
+    final h = size.height.round();
+    return (request.data as List)
+        .map((e) => '${e['urls']['raw']}&w=$w&h=$h&fit=crop&q=80')
+        .toList();
+  }
+
+  /// Physical size of the monitor the app window is on now, long side capped.
+  static Size _displaySize() {
+    final view = WidgetsBinding.instance.platformDispatcher.views.first;
+    // view.display throws if the desktop embedder never reported the monitor,
+    // and some embedders report it smaller than reality. The window's own
+    // physical size is always right in fullscreen, so take the larger one.
+    var size = view.physicalSize;
+    try {
+      final display = view.display.size;
+      if (display.longestSide > size.longestSide) size = display;
+    } on Object catch (_) {
+      // No display info on this platform: keep the window size.
+    }
+    if (size.isEmpty) size = const Size(1920, 1080);
+    // shortcut: 4K cap keeps 3 decoded images under ImageCache's 100 MB;
+    // raise imageCache.maximumSizeBytes to support 5K+ monitors.
+    const maxSide = 3840.0;
+    final scale = maxSide / size.longestSide;
+    return scale < 1 ? size * scale : size;
+  }
+
+  /// Downloads and decodes [url] into the ImageCache, like precacheImage.
+  /// Completes false on error or when no bytes arrive for
+  /// [_imageIdleTimeout], so a stalled download never blocks [next].
+  static Future<bool> _warm(String url) {
+    final done = Completer<bool>();
+    final image = NetworkImage(url);
+    final stream = image.resolve(ImageConfiguration.empty);
+    late final ImageStreamListener listener;
+    Timer? idle;
+    void finish({required bool ok}) {
+      idle?.cancel();
+      if (!done.isCompleted) done.complete(ok);
+      stream.removeListener(listener);
+      // NetworkImage can't cancel its socket; at least free the cache slot.
+      if (!ok) unawaited(image.evict());
+    }
+
+    void restartIdle() {
+      idle?.cancel();
+      idle = Timer(_imageIdleTimeout, () => finish(ok: false));
+    }
+
+    listener = ImageStreamListener(
+      (_, _) => finish(ok: true),
+      onChunk: (_) => restartIdle(),
+      onError: (_, _) => finish(ok: false),
+    );
+    restartIdle();
+    stream.addListener(listener);
+    return done.future;
+  }
 }
 
 @riverpod

@@ -73,6 +73,13 @@ class PlayerNotifier extends _$PlayerNotifier {
       unawaited(NowPlayingManager.instance.init(this));
     }
 
+    // Silently prefetch fullscreen backgrounds once audio first plays.
+    unawaited(
+      player.stream.playing
+          .firstWhere((playing) => playing)
+          .then((_) => ref.read(fetchRandomImageProvider)),
+    );
+
     player.stream.playlist.listen((data) {
       if (data.medias.length == 1) {
         if (isLocalAudio()) {

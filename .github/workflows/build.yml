@@ -22,6 +22,7 @@ jobs:
           BASE_API=${{ secrets.PRODAPI }}
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
+          UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
           "@
           $envContent | Out-File -FilePath .env -Encoding ascii
         shell: pwsh
@@ -79,6 +80,7 @@ jobs:
           BASE_API= ${{ secrets.PRODAPI }}
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
+          UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
           EOF
 
       - run: flutter pub get
@@ -168,6 +170,7 @@ jobs:
           BASE_API= ${{ secrets.PRODAPI }}
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
+          UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
           EOF
 
       - name: Set up Flutter

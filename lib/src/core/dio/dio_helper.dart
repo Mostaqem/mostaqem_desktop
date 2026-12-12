@@ -13,7 +13,13 @@ DioHelper dioHelper(Ref ref) => DioHelper();
 bool isProduction = const bool.fromEnvironment('dart.vm.product');
 
 class DioHelper {
-  final dio = Dio();
+  // receiveTimeout is per byte event: slow but moving responses still finish.
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
 
   Future<Response<dynamic>> getHTTP(
     String url, {
