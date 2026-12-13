@@ -104,6 +104,12 @@ Future<void> setupPostHog() async {
 /// Where this copy of the app was installed from, read from the running
 /// executable's location and environment.
 ///
+/// The formats we ship, and the value each one reports:
+/// - Windows: `microsoft_store`, `installer` (Inno setup or Winget), `zip`
+/// - Linux: `appimage`, `tarball`, `deb`, `rpm`, `aur` (Arch users)
+/// - macOS: `dmg` (run from /Applications)
+/// Anything else reports `other`.
+///
 /// shortcut: Winget installs the same Inno installer as the direct download,
 /// so both report `installer`; pass a build flag if they must be split.
 @visibleForTesting
@@ -129,8 +135,6 @@ String installChannel({
       final dir = cut < 0 ? '.' : executable.substring(0, cut);
       return exists('$dir\\unins000.exe') ? 'installer' : 'zip';
     case 'linux':
-      if (environment.containsKey('FLATPAK_ID')) return 'flatpak';
-      if (environment.containsKey('SNAP')) return 'snap';
       if (environment.containsKey('APPIMAGE')) return 'appimage';
       final systemWide =
           executable.startsWith('/usr/') || executable.startsWith('/opt/');

@@ -24,19 +24,10 @@ void main() {
       Set<String> files = const {},
     }) => _channel('linux', exe, env: env, files: files);
 
-    test('sandboxed and portable formats come from the environment', () {
-      expect(linux('/app/mostaqem', env: {'FLATPAK_ID': 'x'}), 'flatpak');
-      expect(linux('/snap/mostaqem/1/mostaqem', env: {'SNAP': 'x'}), 'snap');
+    test('an AppImage is detected from the environment', () {
       expect(
         linux('/tmp/.mount_x/mostaqem', env: {'APPIMAGE': 'a'}),
         'appimage',
-      );
-    });
-
-    test('flatpak wins when several sandbox variables are set', () {
-      expect(
-        linux('/app/mostaqem', env: {'FLATPAK_ID': 'x', 'APPIMAGE': 'a'}),
-        'flatpak',
       );
     });
 
