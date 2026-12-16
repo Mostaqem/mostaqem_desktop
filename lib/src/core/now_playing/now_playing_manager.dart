@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 
-/// Singleton class to manage macOS Now Playing integration
+/// Singleton class to manage macOS Now Playing and Windows SMTC integration
 class NowPlayingManager {
   new _();
   static final NowPlayingManager _instance = NowPlayingManager._();

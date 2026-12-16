@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:mostaqem/src/core/SMTC/smtc_provider.dart';
 import 'package:mostaqem/src/core/discord/discord_provider.dart';
 import 'package:mostaqem/src/core/mpris/mpris_repository.dart';
 import 'package:mostaqem/src/core/now_playing/now_playing_manager.dart';
@@ -79,10 +78,7 @@ class PlayerNotifier extends _$PlayerNotifier {
     if (Platform.isLinux) {
       unawaited(MprisManager.instance.init(ref));
     }
-    if (Platform.isWindows) {
-      unawaited(SmtcManager.instance.init(this));
-    }
-    if (Platform.isMacOS) {
+    if (Platform.isMacOS || Platform.isWindows) {
       unawaited(NowPlayingManager.instance.init(this));
     }
 
@@ -138,20 +134,7 @@ class PlayerNotifier extends _$PlayerNotifier {
         );
       }
 
-      if (Platform.isWindows && currentAlbum != null) {
-        SmtcManager.instance.updateMetadata(
-          reciterName: currentAlbum.reciter.name,
-          surah: currentAlbum.surah.name,
-        );
-        if (state.duration > Duration.zero) {
-          SmtcManager.instance.updateTimeline(
-            position: state.position,
-            duration: state.duration,
-          );
-        }
-      }
-
-      if (Platform.isMacOS && currentAlbum != null) {
+      if ((Platform.isMacOS || Platform.isWindows) && currentAlbum != null) {
         NowPlayingManager.instance.updateMetadata(
           title: currentAlbum.surah.name,
           artist: currentAlbum.reciter.name,
@@ -177,13 +160,8 @@ class PlayerNotifier extends _$PlayerNotifier {
               ),
         );
       }
-      if (Platform.isWindows && state.duration > Duration.zero) {
-        SmtcManager.instance.updateTimeline(
-          position: position,
-          duration: state.duration,
-        );
-      }
-      if (Platform.isMacOS && state.duration > Duration.zero) {
+      if ((Platform.isMacOS || Platform.isWindows) &&
+          state.duration > Duration.zero) {
         NowPlayingManager.instance.updatePosition(
           position: position,
           duration: state.duration,
@@ -203,15 +181,9 @@ class PlayerNotifier extends _$PlayerNotifier {
           length: duration,
         );
       }
-      if (Platform.isWindows &&
+      if ((Platform.isMacOS || Platform.isWindows) &&
           state.album != null &&
           duration > Duration.zero) {
-        SmtcManager.instance.updateTimeline(
-          position: state.position,
-          duration: duration,
-        );
-      }
-      if (Platform.isMacOS && state.album != null && duration > Duration.zero) {
         NowPlayingManager.instance.updateMetadata(
           title: state.album!.surah.name,
           artist: state.album!.reciter.name,
@@ -241,10 +213,7 @@ class PlayerNotifier extends _$PlayerNotifier {
       if (Platform.isLinux) {
         MprisManager.instance.updatePlaybackStatus(isPlaying: playing);
       }
-      if (Platform.isWindows) {
-        SmtcManager.instance.updatePlaybackStatus(isPlaying: playing);
-      }
-      if (Platform.isMacOS) {
+      if (Platform.isMacOS || Platform.isWindows) {
         NowPlayingManager.instance.updatePlaybackState(isPlaying: playing);
       }
 

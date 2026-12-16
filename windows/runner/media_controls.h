@@ -5,6 +5,7 @@
 #include <flutter/encodable_value.h>
 #include <flutter/method_channel.h>
 #include <windows.h>
+#include <unknwn.h>  // Classic COM support in C++/WinRT, needed for the SMTC interop.
 
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Media.h>

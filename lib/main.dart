@@ -10,7 +10,6 @@ import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/window/app_window.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:mostaqem/src/shared/http_override/http_override.dart';
-import 'package:smtc_windows/smtc_windows.dart';
 import 'package:window_manager/window_manager.dart';
 
 void main() async {
@@ -25,11 +24,6 @@ void main() async {
 
     MediaKit.ensureInitialized();
     await MetadataGod.initialize();
-
-    // Initialize SMTC for Windows media controls
-    if (Platform.isWindows) {
-      await SMTCWindows.initialize();
-    }
 
     appWindow
       ?..title = 'Mostaqem'
