@@ -3,7 +3,6 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/screens/screens.dart';
@@ -14,7 +13,6 @@ import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart'
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
-import 'package:vector_graphics/vector_graphics_compat.dart';
 
 class DownloadsScreen extends ConsumerWidget {
   const new({super.key});
@@ -54,7 +52,7 @@ class DownloadsScreen extends ConsumerWidget {
                                 'somewhere, You can change it in settings',
                               ),
                               ElevatedButton(
-                                onPressed: () => context.push('/settings'),
+                                onPressed: () => openSettings(ref),
                                 child: const Text('Settings'),
                               ),
                             ],
@@ -91,23 +89,6 @@ class DownloadsScreen extends ConsumerWidget {
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                ToolTipIconButton(
-                                  message: 'اقرأ السورة',
-                                  onPressed: () {
-                                    unawaited(
-                                      context.pushNamed(
-                                        'Reading',
-                                        extra: data[index].surah,
-                                      ),
-                                    );
-                                  },
-                                  icon: const VectorGraphic(
-                                    loader: AssetBytesLoader(
-                                      'assets/img/svg/read.svg',
-                                    ),
-                                    width: 16,
-                                  ),
-                                ),
                                 ToolTipIconButton(
                                   message: context.tr.delete,
                                   icon: const Icon(Icons.delete_outline),

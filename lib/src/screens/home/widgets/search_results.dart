@@ -1,15 +1,16 @@
 import 'dart:async';
+
 import 'package:context_menus/context_menus.dart';
 import 'package:flutter_m3shapes/flutter_m3shapes.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/theme/theme.dart';
+import 'package:mostaqem/src/core/utils/arabic_numbers.dart';
 import 'package:mostaqem/src/screens/home/data/search_history_item.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/home/providers/search_history_provider.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
-import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart';
 import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
@@ -154,9 +155,9 @@ class _SearchResultsState extends State<SearchResults> {
                                         padding: const .all(16),
                                         decoration: BoxDecoration(
                                           color: currentPlaying
-                                              ? Theme.of(
-                                                  context,
-                                                ).colorScheme.secondaryContainer
+                                              ? Theme.of(context)
+                                                    .colorScheme
+                                                    .secondaryContainer
                                               : isHovered
                                               ? Theme.of(context)
                                                     .colorScheme
@@ -219,9 +220,9 @@ class _SearchResultsState extends State<SearchResults> {
                                                         ),
                                                       ),
                                                       VerticalDivider(
-                                                        color: Theme.of(
-                                                          context,
-                                                        ).colorScheme.primary,
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .primary,
                                                       ),
                                                       Text(
                                                         revelation,
@@ -343,9 +344,9 @@ class _SearchResultsState extends State<SearchResults> {
                                         M3Container.sunny(
                                           width: 35,
                                           height: 35,
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.secondary,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .secondary,
                                           child: const SizedBox.shrink(),
                                         ),
                                         const SizedBox(width: 16),

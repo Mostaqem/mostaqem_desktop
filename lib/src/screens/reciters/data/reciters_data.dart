@@ -13,8 +13,7 @@ abstract class Reciter with _$Reciter {
     @Default(false) bool isDefault,
   }) = _Reciter;
 
-  factory fromJson(Map<String, Object?> json) =>
-      _$ReciterFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$ReciterFromJson(json);
 }
 
 @Freezed(toJson: true)
@@ -25,8 +24,7 @@ abstract class MoshafData with _$MoshafData {
     required String server,
   }) = _MoshafData;
 
-  factory fromJson(Map<String, Object?> json) =>
-      _$MoshafDataFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$MoshafDataFromJson(json);
 }
 
 extension ReciterJsonExtension on Reciter {

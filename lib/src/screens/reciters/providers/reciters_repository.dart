@@ -51,9 +51,9 @@ class RecitersImpl implements RecitersRepository {
     final normalizedQuery = normalizeArabic(query.toLowerCase());
     return reciters
         .where(
-          (reciter) => normalizeArabic(
-            reciter.name.toLowerCase(),
-          ).contains(normalizedQuery),
+          (reciter) =>
+              normalizeArabic(reciter.name.toLowerCase())
+                  .contains(normalizedQuery),
         )
         .toList();
   }

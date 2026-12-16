@@ -47,9 +47,8 @@ class PortraitPlayer extends StatelessWidget {
             style: TextStyle(
               fontSize: width / 20,
               height: 0.1,
-              color: Theme.of(
-                context,
-              ).colorScheme.secondary.withValues(alpha: 0.5),
+              color: Theme.of(context).colorScheme.secondary
+                  .withValues(alpha: 0.5),
             ),
           ),
         ],

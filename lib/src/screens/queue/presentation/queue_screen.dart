@@ -1,9 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
+import 'package:mostaqem/src/core/utils/arabic_numbers.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
-import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
 
 class QueueScreen extends ConsumerWidget {
@@ -34,9 +35,9 @@ class QueueScreen extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSecondaryContainer,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSecondaryContainer,
                       ),
                     ),
                   ),
@@ -75,9 +76,9 @@ class QueueScreen extends ConsumerWidget {
                                 child: Icon(
                                   Icons.drag_handle,
                                   color: isSurahPlaying
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondary
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary
                                       : null,
                                 ),
                               ),
@@ -105,9 +106,9 @@ class QueueScreen extends ConsumerWidget {
                                 Icon(
                                   Icons.play_arrow,
                                   color: isSurahPlaying
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondary
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary
                                       : null,
                                 ),
                                 const Text('تشغيل السورة'),
@@ -128,9 +129,9 @@ class QueueScreen extends ConsumerWidget {
                                 Icon(
                                   Icons.delete,
                                   color: isSurahPlaying
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondary
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary
                                       : null,
                                 ),
                                 const Text('حذف السورة من قائمة التشغيل'),

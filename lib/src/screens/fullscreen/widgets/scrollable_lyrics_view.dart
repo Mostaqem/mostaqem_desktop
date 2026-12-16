@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/utils/arabic_numbers.dart';
 import 'package:mostaqem/src/screens/navigation/repository/lyrics_repository.dart';
-import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 
 /// A scrollable lyrics widget that displays all lyrics with the current line
 /// highlighted.

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/fullscreen/widgets/full_screen_controls.dart';
 import 'package:mostaqem/src/screens/navigation/repository/download_repository.dart';
@@ -15,7 +14,6 @@ import 'package:mostaqem/src/screens/navigation/widgets/player/volume_control.da
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:vector_graphics/vector_graphics_compat.dart';
 
 class NormalPlayer extends ConsumerStatefulWidget {
   const new({required this.isFullScreen, super.key});
@@ -67,23 +65,6 @@ class _NormalPlayerState extends ConsumerState<NormalPlayer> {
                         final params = ShareParams(uri: uri, title: 'Share');
                         unawaited(SharePlus.instance.share(params));
                       }
-                    },
-                  ),
-                  MenuItemButton(
-                    leadingIcon: VectorGraphic(
-                      loader: const AssetBytesLoader('assets/img/svg/read.svg'),
-                      width: 16,
-                      colorFilter: ColorFilter.mode(
-                        Theme.of(context).colorScheme.onSecondaryContainer,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                    child: Text(context.tr.read),
-                    onPressed: () {
-                      final surah = ref.read(currentSurahProvider);
-                      ref
-                          .read(goRouterProvider)
-                          .goNamed('Reading', extra: surah);
                     },
                   ),
                   if (isDownloaded)

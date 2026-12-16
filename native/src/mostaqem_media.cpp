@@ -6,13 +6,13 @@
 
 #include <systemmediatransportcontrolsinterop.h>
 
+#include "flutter_window_lookup.h"
+
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Media.h>
 #include <winrt/Windows.Storage.Streams.h>
 
 #include <chrono>
-#include <cwchar>
-#include <iterator>
 #include <mutex>
 #include <string_view>
 
@@ -28,9 +28,6 @@ using winrt::Windows::Media::SystemMediaTransportControlsButton;
 using winrt::Windows::Media::SystemMediaTransportControlsButtonPressedEventArgs;
 using winrt::Windows::Media::SystemMediaTransportControlsTimelineProperties;
 using winrt::Windows::Storage::Streams::RandomAccessStreamReference;
-
-// The class name Flutter's Windows runner registers for its top-level window.
-constexpr wchar_t kFlutterWindowClass[] = L"FLUTTER_RUNNER_WIN32_WINDOW";
 
 struct State {
   SystemMediaTransportControls smtc{nullptr};
@@ -59,29 +56,6 @@ TimeSpan Ms(int64_t ms) {
 
 winrt::hstring ToHString(const char* utf8) {
   return utf8 ? winrt::to_hstring(std::string_view(utf8)) : winrt::hstring();
-}
-
-// The visible Flutter window that belongs to this process.
-HWND FindFlutterWindow() {
-  struct Search {
-    DWORD pid;
-    HWND found;
-  } search{GetCurrentProcessId(), nullptr};
-
-  EnumWindows(
-      [](HWND hwnd, LPARAM param) -> BOOL {
-        auto* s = reinterpret_cast<Search*>(param);
-        DWORD pid = 0;
-        GetWindowThreadProcessId(hwnd, &pid);
-        if (pid != s->pid) return TRUE;
-        wchar_t name[64] = {};
-        GetClassNameW(hwnd, name, static_cast<int>(std::size(name)));
-        if (wcscmp(name, kFlutterWindowClass) != 0) return TRUE;
-        s->found = hwnd;
-        return FALSE;
-      },
-      reinterpret_cast<LPARAM>(&search));
-  return search.found;
 }
 
 void PushTimeline() {
@@ -119,7 +93,7 @@ bool mostaqem_media_init(MostaqemMediaCallback callback) {
   }
   if (g_state) return true;
 
-  HWND window = FindFlutterWindow();
+  HWND window = mostaqem::FindFlutterWindow();
   if (!window) return false;
 
   try {

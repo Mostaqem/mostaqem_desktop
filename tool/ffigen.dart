@@ -1,5 +1,6 @@
-// Generates the Dart bindings for native/include/mostaqem_media.h, the C API
-// of the Windows media controls library (mostaqem_media.dll).
+// Generates the Dart bindings for the C API of mostaqem_media.dll (native/):
+// native/include/mostaqem_media.h, the Windows media controls, and
+// native/include/mostaqem_window.h, the title bar color.
 //
 // Run from the project root after changing the header:
 //   dart run tool/ffigen.dart
@@ -51,7 +52,36 @@ Future<void> main() async {
       ),
     ],
   );
-  await generator.generate(
-    libclangDylib: libclang == null ? null : Uri.file(libclang),
+  final windowGenerator = FfiGenerator(
+    input: Input(
+      entryPoints: [packageRoot.resolve('native/include/mostaqem_window.h')],
+      include: (header) => header.path.endsWith('mostaqem_window.h'),
+    ),
+    output: Output(
+      dart: DartOutput(
+        path: packageRoot.resolve(
+          'lib/src/core/window/mostaqem_window_bindings.g.dart',
+        ),
+      ),
+      style: const DynamicLibraryBindings(
+        wrapperName: 'MostaqemWindowBindings',
+        wrapperDocComment:
+            'Bindings for the title bar API in mostaqem_media.dll (Windows).',
+      ),
+      preamble: '// ignore_for_file: type=lint\n',
+    ),
+    visitors: [
+      Visitor(
+        func: (node) {
+          if (node.originalName.startsWith('mostaqem_window_')) {
+            node.isIncluded = true;
+          }
+        },
+      ),
+    ],
   );
+
+  final dylib = libclang == null ? null : Uri.file(libclang);
+  await generator.generate(libclangDylib: dylib);
+  await windowGenerator.generate(libclangDylib: dylib);
 }

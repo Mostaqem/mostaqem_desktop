@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
+import 'package:mostaqem/src/screens/navigation/data/script.dart';
+import 'package:mostaqem/src/screens/navigation/providers/reading_providers.dart';
 import 'package:mostaqem/src/screens/navigation/repository/lyrics.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
-import 'package:mostaqem/src/screens/reading/data/script.dart';
-import 'package:mostaqem/src/screens/reading/providers/reading_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'lyrics_repository.g.dart';

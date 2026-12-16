@@ -199,9 +199,8 @@ class _PlayControlsState extends ConsumerState<PlayControls>
                             value: player.buffering.inSeconds.toDouble(),
                             borderRadius: BorderRadius.circular(12),
                             valueColor: AlwaysStoppedAnimation(
-                              Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.2),
+                              Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: 0.2),
                             ),
                           ),
                         ),
@@ -241,11 +240,7 @@ class _PlayControlsState extends ConsumerState<PlayControls>
 }
 
 class NormalPlayerSlider extends ConsumerWidget {
-  const new({
-    required this.position,
-    required this.duration,
-    super.key,
-  });
+  const new({required this.position, required this.duration, super.key});
 
   final double position;
   final double duration;
@@ -278,11 +273,7 @@ class NormalPlayerSlider extends ConsumerWidget {
 }
 
 class SquigglyPlayerSlider extends ConsumerWidget {
-  const new({
-    required this.position,
-    required this.duration,
-    super.key,
-  });
+  const new({required this.position, required this.duration, super.key});
 
   final double position;
   final double duration;

@@ -13,6 +13,5 @@ abstract class Recitation with _$Recitation {
     @JsonKey(name: 'name_english') String? englishName,
   }) = _Recitation;
 
-  factory fromJson(Map<String, Object?> json) =>
-      _$RecitationFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$RecitationFromJson(json);
 }

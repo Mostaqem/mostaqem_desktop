@@ -86,9 +86,8 @@ class _PlayerWidgetState extends ConsumerState<PlayerWidget> {
                   topLeft: Radius.circular(12),
                   topRight: Radius.circular(12),
                 ),
-                color: Theme.of(
-                  context,
-                ).colorScheme.secondaryContainer.withValues(alpha: 0.4),
+                color: Theme.of(context).colorScheme.secondaryContainer
+                    .withValues(alpha: 0.4),
               ),
             ),
           ),

@@ -211,11 +211,7 @@ class _ApperanceSettingsState extends ConsumerState<ApperanceSettings> {
 }
 
 class ApperanceColor extends ConsumerWidget {
-  const new({
-    required this.color,
-    required this.isSelected,
-    super.key,
-  });
+  const new({required this.color, required this.isSelected, super.key});
   final Color color;
   final bool isSelected;
   Color changeColorLightness(Color color, double lightness) =>

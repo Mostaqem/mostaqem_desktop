@@ -2,11 +2,7 @@ import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 
 class CachedAudioMetadata {
-  new({
-    required this.surah,
-    required this.reciter,
-    required this.audioUrl,
-  });
+  new({required this.surah, required this.reciter, required this.audioUrl});
 
   // Create from JSON
   factory fromJson(Map<String, dynamic> json) {

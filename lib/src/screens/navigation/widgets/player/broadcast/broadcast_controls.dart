@@ -99,9 +99,8 @@ class _BroadcastControlsState extends ConsumerState<BroadcastControls>
                             value: player.buffering.inSeconds.toDouble(),
                             borderRadius: BorderRadius.circular(12),
                             valueColor: AlwaysStoppedAnimation(
-                              Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.2),
+                              Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: 0.2),
                             ),
                           ),
                         ),

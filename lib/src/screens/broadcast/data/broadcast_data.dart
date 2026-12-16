@@ -6,12 +6,8 @@ part 'broadcast_data.g.dart';
 
 @freezed
 abstract class Broadcast with _$Broadcast {
-  const factory({
-    required int id,
-    required String name,
-    required String url,
-  }) = _Broadcast;
+  const factory({required int id, required String name, required String url}) =
+      _Broadcast;
 
-  factory fromJson(Map<String, Object?> json) =>
-      _$BroadcastFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$BroadcastFromJson(json);
 }

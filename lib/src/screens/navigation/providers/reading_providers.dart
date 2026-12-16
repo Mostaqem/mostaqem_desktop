@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:mostaqem/src/screens/reading/data/script.dart';
+import 'package:mostaqem/src/screens/navigation/data/script.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'reading_providers.g.dart';

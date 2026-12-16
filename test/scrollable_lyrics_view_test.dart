@@ -2,8 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/fullscreen/widgets/scrollable_lyrics_view.dart';
+import 'package:mostaqem/src/screens/navigation/data/script.dart';
 import 'package:mostaqem/src/screens/navigation/repository/lyrics_repository.dart';
-import 'package:mostaqem/src/screens/reading/data/script.dart';
 
 /// Fixes the ayah the player is on.
 class _AtAyah extends CurrentAyahIndex {

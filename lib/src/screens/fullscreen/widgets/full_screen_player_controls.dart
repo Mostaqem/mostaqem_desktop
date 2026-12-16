@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/fullscreen/providers/lyrics_notifier.dart';
 import 'package:mostaqem/src/screens/fullscreen/widgets/full_screen_controls.dart';
@@ -15,7 +14,6 @@ import 'package:mostaqem/src/screens/navigation/widgets/squiggly/squiggly_slider
 import 'package:mostaqem/src/screens/settings/appearance/providers/squiggly_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
-import 'package:vector_graphics/vector_graphics.dart';
 
 class FullScreenPlayControls extends ConsumerWidget {
   const new({super.key});
@@ -258,12 +256,6 @@ class FullScreenPlayControls extends ConsumerWidget {
                       iconSize: 16,
                       message: context.tr.lyrics,
                       onPressed: () {
-                        final canPop = ref
-                            .read(navigationProvider)
-                            .canPop(expectedPath: '/reading');
-                        if (canPop) {
-                          ref.read(goRouterProvider).pop();
-                        }
                         ref.read(lyricsProvider.notifier).toggle();
                       },
                       icon: Icon(
@@ -271,31 +263,6 @@ class FullScreenPlayControls extends ConsumerWidget {
                         color: lyricsState
                             ? Theme.of(context).colorScheme.tertiary
                             : Colors.white,
-                      ),
-                    ),
-                  ),
-                  ToolTipIconButton(
-                    message: context.tr.read,
-                    onPressed: () async {
-                      final surah = ref.read(currentSurahProvider);
-                      final canPop = ref
-                          .read(navigationProvider)
-                          .canPop(expectedPath: '/reading');
-                      if (canPop) {
-                        ref.read(goRouterProvider).pop();
-                        return;
-                      }
-
-                      ref
-                          .read(goRouterProvider)
-                          .goNamed('Reading', extra: surah);
-                    },
-                    icon: const VectorGraphic(
-                      loader: AssetBytesLoader('assets/img/svg/read.svg'),
-                      width: 16,
-                      colorFilter: ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
                       ),
                     ),
                   ),

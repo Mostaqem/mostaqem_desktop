@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
@@ -67,9 +68,8 @@ class PlayingSurah extends ConsumerWidget {
                   child: ScrollingText(
                     text: reciter?.name ?? '',
                     style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSecondaryContainer.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSecondaryContainer
+                          .withValues(alpha: 0.7),
                     ),
                   ),
                 ),

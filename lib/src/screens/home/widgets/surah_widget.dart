@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:context_menus/context_menus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
@@ -320,17 +319,6 @@ class SurahWidget extends ConsumerWidget {
                                               }
                                             },
                                           ),
-                                        PopupMenuItem<String>(
-                                          child: const Text('اقرأ السورة'),
-                                          onTap: () {
-                                            unawaited(
-                                              context.pushNamed(
-                                                'Reading',
-                                                extra: data[index],
-                                              ),
-                                            );
-                                          },
-                                        ),
                                       ],
                                     ),
                                   ),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
+import 'package:mostaqem/src/core/screens/screens.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/fullscreen_notifier.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
@@ -45,8 +46,7 @@ class AppShortcuts extends ConsumerWidget {
                     LogicalKeyboardKey.comma,
                     meta: true,
                   ),
-                  onSelected: () =>
-                      ref.read(goRouterProvider).push('/settings'),
+                  onSelected: () => openSettings(ref),
                 ),
               ],
             ),
@@ -169,8 +169,7 @@ Map<ShortcutActivator, VoidCallback> shortcutsBindings(
           }
         };
       case ShortcutsEnum.settings:
-        bindings[activator] = () =>
-            ref.read(goRouterProvider).push('/settings');
+        bindings[activator] = () => openSettings(ref);
       case ShortcutsEnum.checkUpdate:
         bindings[activator] = () => checkUpdateDialog(dialogContext(), ref);
       case ShortcutsEnum.exitFullscreen:

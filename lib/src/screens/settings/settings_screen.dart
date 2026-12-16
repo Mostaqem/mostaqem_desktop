@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,109 +9,97 @@ import 'package:mostaqem/src/screens/settings/appearance/apperance.dart';
 import 'package:mostaqem/src/screens/settings/download/download_options.dart';
 import 'package:mostaqem/src/screens/settings/startup/startup_options.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
-import 'package:mostaqem/src/shared/widgets/back_button.dart';
 import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      body: Stack(
-        alignment: Alignment.topCenter,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 80, bottom: 100),
-            child: Container(
-              height: double.infinity,
-              margin: const .all(16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surfaceContainer,
-                borderRadius: .circular(12),
-              ),
-              child: SingleChildScrollView(
+    // A navigation rail tab, laid out like the downloads tab.
+    return Container(
+      height: double.infinity,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: .circular(12),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.tr.settings,
-                            style: const TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 52),
-                          const LanguageSetting(),
-                          const SizedBox(height: 15),
-
-                          const Divider(),
-                          const SizedBox(height: 15),
-
-                          const StartupOptions(),
-                          const SizedBox(height: 15),
-
-                          const Divider(),
-
-                          const SizedBox(height: 15),
-                          const DownloadOptions(),
-                          const SizedBox(height: 15),
-
-                          const Divider(),
-
-                          const SizedBox(height: 15),
-                          Text(
-                            context.tr.appearance,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          const ApperanceSettings(),
-                          const SizedBox(height: 15),
-
-                          const Divider(),
-
-                          const SizedBox(height: 15),
-                          Text(
-                            context.tr.temp_files,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Theme.of(context).colorScheme.secondary,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-
-                          ElevatedButton(
-                            onPressed: () {
-                              unawaited(CacheHelper.clear());
-                              unawaited(DefaultCacheManager().emptyCache());
-                              appSnackBar(
-                                context,
-                                message: context.tr.delete_files_successfully,
-                              );
-                            },
-                            child: Text(context.tr.delete_files),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
+                    Text(
+                      context.tr.settings,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 100),
+                    const SizedBox(height: 52),
+                    const LanguageSetting(),
+                    const SizedBox(height: 15),
+
+                    const Divider(),
+                    const SizedBox(height: 15),
+
+                    const StartupOptions(),
+                    const SizedBox(height: 15),
+
+                    const Divider(),
+
+                    const SizedBox(height: 15),
+                    const DownloadOptions(),
+                    const SizedBox(height: 15),
+
+                    const Divider(),
+
+                    const SizedBox(height: 15),
+                    Text(
+                      context.tr.appearance,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const ApperanceSettings(),
+                    const SizedBox(height: 15),
+
+                    const Divider(),
+
+                    const SizedBox(height: 15),
+                    Text(
+                      context.tr.temp_files,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Theme.of(context).colorScheme.secondary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+
+                    ElevatedButton(
+                      onPressed: () {
+                        unawaited(CacheHelper.clear());
+                        unawaited(DefaultCacheManager().emptyCache());
+                        appSnackBar(
+                          context,
+                          message: context.tr.delete_files_successfully,
+                        );
+                      },
+                      child: Text(context.tr.delete_files),
+                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
-            ),
+            ],
           ),
-          const Column(
-            children: [SizedBox(height: 10), AppBackButton()],
-          ),
-        ],
+        ),
       ),
     );
   }

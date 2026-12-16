@@ -59,9 +59,8 @@ class HomeScreen extends ConsumerWidget {
                                             onPressed: () {
                                               ref
                                                   .read(
-                                                    searchProvider(
-                                                      'home',
-                                                    ).notifier,
+                                                    searchProvider('home')
+                                                        .notifier,
                                                   )
                                                   .clear();
                                             },

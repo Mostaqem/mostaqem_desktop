@@ -1,6 +1,7 @@
 Name:       mostaqem
 
-Version:    2.7.0
+# Set by CI from pubspec.yaml: rpmbuild -D "app_version X.Y.Z".
+Version:    %{app_version}
 
 Release:    1
 Summary:    An Islamic app

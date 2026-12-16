@@ -27,9 +27,8 @@ class TextHover extends ConsumerWidget {
                     : TextDecoration.none,
                 color: isHovered && !isLocal
                     ? Theme.of(context).colorScheme.onSecondaryContainer
-                    : Theme.of(
-                        context,
-                      ).colorScheme.onSecondaryContainer.withValues(alpha: 0.5),
+                    : Theme.of(context).colorScheme.onSecondaryContainer
+                          .withValues(alpha: 0.5),
               ),
             ),
           ),

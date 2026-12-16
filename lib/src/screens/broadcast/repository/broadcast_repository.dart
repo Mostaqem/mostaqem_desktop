@@ -18,8 +18,7 @@ class BroadcastRepository {
   final cairoBroadcast = Broadcast(
     id: 0,
     name: 'إذاعة القران الكريم من القاهرة',
-    url:
-        'http://n04.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5&rj-tok=AAABlqw9_6IAEMUnhfjSlq3I8A',
+    url: 'http://n04.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5&rj-tok=AAABlqw9_6IAEMUnhfjSlq3I8A',
   );
 
   Future<List<Broadcast>> fetchBroadcasts() async {

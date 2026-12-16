@@ -15,11 +15,7 @@ enum ShortcutsEnum {
   exitFullscreen(key: LogicalKeyboardKey.escape),
   quit(key: LogicalKeyboardKey.keyQ, control: true);
 
-  new({
-    required this.key,
-    this.control = false,
-    this.hidden = false,
-  });
+  new({required this.key, this.control = false, this.hidden = false});
   final LogicalKeyboardKey key;
   final bool control;
   final bool hidden;
