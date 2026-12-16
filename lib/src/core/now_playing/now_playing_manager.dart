@@ -1,10 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 
 /// Singleton class to manage macOS Now Playing integration
 class NowPlayingManager {
-  NowPlayingManager._();
+  new _();
   static final NowPlayingManager _instance = NowPlayingManager._();
   static NowPlayingManager get instance => _instance;
 
