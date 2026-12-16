@@ -48,5 +48,9 @@ app.*.map.json
 **.dmg
 
 *.g.dart
+# ffigen bindings are generated with libclang (dart run tool/ffigen.dart),
+# which CI does not have, and build_runner does not make them: keep them in git.
+!lib/src/core/windows_media/mostaqem_media_bindings.g.dart
+!lib/src/core/window/mostaqem_window_bindings.g.dart
 *.gen.dart
 *.freezed.dart
