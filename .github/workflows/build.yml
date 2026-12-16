@@ -1,10 +1,13 @@
 name: Mostaqem
 on:
+  # A release is made by pushing a version tag, e.g.
+  #   git tag v2.9.0 && git push origin v2.9.0
+  # Pushing to main builds nothing.
   push:
-    branches:
-      - main
+    tags:
+      - "v*"
   # Build every platform on PRs too, to catch breakage before merging.
-  # The Release steps skip PRs, so only main makes the draft release.
+  # Only tag builds make the draft release.
   pull_request:
     branches:
       - main
@@ -17,12 +20,22 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
-      # pubspec.yaml is the only place the version is written by hand; every
-      # package and the release tag below take it from here.
-      - name: Read version from pubspec.yaml
+      # The tag (v2.9.0 -> 2.9.0) is the version: it goes into the app via
+      # --build-name and into every package. PRs and manual runs fall back
+      # to pubspec.yaml.
+      - name: Read version
         shell: bash
         run: |
-          echo "APP_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
+          PUBSPEC_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            APP_VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$APP_VERSION" != "$PUBSPEC_VERSION" ]; then
+              echo "::warning::Tag $GITHUB_REF_NAME differs from pubspec.yaml ($PUBSPEC_VERSION); building $APP_VERSION"
+            fi
+          else
+            APP_VERSION="$PUBSPEC_VERSION"
+          fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
 
       # windows-latest (windows-2025-vs2026) no longer ships unzip, which
       # flutter-action needs to unpack the SDK.
@@ -51,7 +64,7 @@ jobs:
 
       - run: dart run build_runner build --delete-conflicting-outputs
 
-      - run: flutter build windows --dart-define-from-file .env
+      - run: flutter build windows --build-name ${{ env.APP_VERSION }} --dart-define-from-file .env
 
       - run: cp -r build/windows/x64/runner/Release mostaqem-windows-exe
       
@@ -62,12 +75,12 @@ jobs:
         shell: cmd
 
       - name: Release
-        if: github.event_name != 'pull_request'
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: false
-          tag_name: "v${{ env.APP_VERSION }}"
+          tag_name: ${{ github.ref_name }}
           body: ${{ github.sha }}
           files: |
             mostaqem-windows-exe.zip
@@ -80,12 +93,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # pubspec.yaml is the only place the version is written by hand; every
-      # package and the release tag below take it from here.
-      - name: Read version from pubspec.yaml
+      # The tag (v2.9.0 -> 2.9.0) is the version: it goes into the app via
+      # --build-name and into every package. PRs and manual runs fall back
+      # to pubspec.yaml.
+      - name: Read version
         shell: bash
         run: |
-          echo "APP_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
+          PUBSPEC_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            APP_VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$APP_VERSION" != "$PUBSPEC_VERSION" ]; then
+              echo "::warning::Tag $GITHUB_REF_NAME differs from pubspec.yaml ($PUBSPEC_VERSION); building $APP_VERSION"
+            fi
+          else
+            APP_VERSION="$PUBSPEC_VERSION"
+          fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -118,7 +141,7 @@ jobs:
       - run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Build Linux App
-        run: flutter build linux --release --verbose --dart-define-from-file .env
+        run: flutter build linux --release --verbose --build-name ${{ env.APP_VERSION }} --dart-define-from-file .env
 
       - name: Create AppImage
         run: |
@@ -179,13 +202,13 @@ jobs:
           tar czf mostaqem-linux-x86_64.tar.gz -C AppDir/ .
 
       - name: Release
-        if: github.event_name != 'pull_request'
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: false
           files: mostaqem-linux-*
-          tag_name: "v${{ env.APP_VERSION }}"
+          tag_name: ${{ github.ref_name }}
           body: ${{ github.sha }}
           token: ${{ secrets.PAT }}
 
@@ -196,12 +219,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # pubspec.yaml is the only place the version is written by hand; every
-      # package and the release tag below take it from here.
-      - name: Read version from pubspec.yaml
+      # The tag (v2.9.0 -> 2.9.0) is the version: it goes into the app via
+      # --build-name and into every package. PRs and manual runs fall back
+      # to pubspec.yaml.
+      - name: Read version
         shell: bash
         run: |
-          echo "APP_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
+          PUBSPEC_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            APP_VERSION="${GITHUB_REF_NAME#v}"
+            if [ "$APP_VERSION" != "$PUBSPEC_VERSION" ]; then
+              echo "::warning::Tag $GITHUB_REF_NAME differs from pubspec.yaml ($PUBSPEC_VERSION); building $APP_VERSION"
+            fi
+          else
+            APP_VERSION="$PUBSPEC_VERSION"
+          fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
 
       - name: Setup Node.JS
         uses: actions/setup-node@v4
@@ -234,12 +267,12 @@ jobs:
         run: sh ./dmg-creator/build_macos.sh
 
       - name: Release
-        if: github.event_name != 'pull_request'
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: false
-          tag_name: "v${{ env.APP_VERSION }}"
+          tag_name: ${{ github.ref_name }}
           body: ${{ github.sha }}
           files: mostaqem-macos.dmg
           token: ${{ secrets.PAT }}
