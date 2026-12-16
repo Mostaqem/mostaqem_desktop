@@ -13,7 +13,7 @@ final downloadHeightProvider = StateProvider<double>((ref) => 0);
 final downloadSurahProvider = StateProvider<Surah?>((ref) => null);
 
 class DownloadManagerWidget extends ConsumerWidget {
-  const DownloadManagerWidget({super.key});
+  const new({super.key});
 
   double adjustProgress(double progress) {
     if (progress.isNaN || progress.isInfinite) {

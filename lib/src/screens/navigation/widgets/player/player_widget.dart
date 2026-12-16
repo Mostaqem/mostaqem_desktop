@@ -15,7 +15,7 @@ import 'package:window_manager/window_manager.dart'
 final isCollapsedProvider = StateProvider<bool>((ref) => false);
 
 class PlayerWidget extends ConsumerStatefulWidget {
-  const PlayerWidget({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<PlayerWidget> createState() => _PlayerWidgetState();

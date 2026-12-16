@@ -14,7 +14,7 @@ import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
 
 class ReadingScreen extends ConsumerWidget {
-  const ReadingScreen({required this.surah, super.key});
+  const new({required this.surah, super.key});
 
   final Surah surah;
 
@@ -74,7 +74,7 @@ class ReadingScreen extends ConsumerWidget {
 }
 
 class VerseSpan extends StatefulWidget {
-  const VerseSpan({required this.data, required this.surah, super.key});
+  const new({required this.data, required this.surah, super.key});
 
   final List<Script> data;
   final Surah surah;

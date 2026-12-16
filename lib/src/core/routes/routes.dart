@@ -12,7 +12,7 @@ import 'package:mostaqem/src/shared/widgets/custom_license_page.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
 class NavigationRepository {
-  NavigationRepository(this.ref);
+  new(this.ref);
   final Ref ref;
 
   final router = GoRouter(

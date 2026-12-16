@@ -8,7 +8,7 @@ import 'package:mostaqem/src/shared/widgets/back_button.dart';
 import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class ShareScreen extends StatefulWidget {
-  const ShareScreen({
+  const new({
     required this.surahName,
     super.key,
     this.verse = 'بسم الله الرحمن الرحيم',

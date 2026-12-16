@@ -1,5 +1,5 @@
 class LoadingVerse {
-  LoadingVerse({
+  new({
     required this.verse,
     required this.surah,
     required this.verseNumber,

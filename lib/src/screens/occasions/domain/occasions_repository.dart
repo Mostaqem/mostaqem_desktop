@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'occasions_repository.g.dart';
 
 class OccasionsRepository {
-  OccasionsRepository(this.ref);
+  new(this.ref);
   Ref ref;
   bool isRamadan() {
     final today = HijriCalendar.now();

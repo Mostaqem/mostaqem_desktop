@@ -1,10 +1,11 @@
 name: mostaqem
-description: An islamic audio app
+version: 2.7.0+1
 publish_to: none
-version: "2.7.0+1"
 
 environment:
   sdk: ^3.14.0
+
+description: An islamic audio app
 
 dependencies:
   cached_network_image: ^4.1.1
@@ -20,6 +21,8 @@ dependencies:
   flutter_cache_manager: ^3.6.0
   flutter_colorpicker: ^1.1.0
   flutter_discord_rpc: ^1.1.0
+  flutter_localizations:
+    sdk: flutter
   flutter_m3shapes: ^1.0.0+2
   flutter_riverpod: ^3.5.0
   flutter_single_instance: ^2.0.0
@@ -78,21 +81,17 @@ dev_dependencies:
   very_good_analysis: ^11.1.0
 
 dependency_overrides:
-  # shortcut: flutter_discord_rpc 1.1.0 and metadata_god 1.1.0 ship Rust built
-  # against flutter_rust_bridge =2.11.1 but allow ^2.11.1 in Dart, and a newer
-  # runtime fails at startup. Drop once both publish a matching release.
   flutter_rust_bridge: 2.11.1
 
 msix_config:
   display_name: Mostaqem
-  publisher_display_name: "Mostaqem, Inc"
+  publisher_display_name: Mostaqem, Inc
   identity_name: MostaqemInc.Mostaqem
-  publisher: "CN=5EE089E6-BF1D-4AF3-AD61-23B736E7D130"
+  publisher: CN=5EE089E6-BF1D-4AF3-AD61-23B736E7D130
   msix_version: 2.7.0.0
-  logo_path: 'E:\\Projects\\Mostaqem\\Design\\app_icon.png'
+  logo_path: E:\\Projects\\Mostaqem\\Design\\app_icon.png
   capabilities: internetClient
   store: true
-
 flutter:
   uses-material-design: true
   generate: true
@@ -101,7 +100,6 @@ flutter:
     - path: assets/img/svg/
       transformers:
         - package: vector_graphics_compiler
-
     - assets/quran/
   fonts:
     - family: Daken

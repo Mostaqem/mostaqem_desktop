@@ -5,7 +5,7 @@ import 'package:mostaqem/src/screens/home/home_screen.dart';
 import 'package:mostaqem/src/screens/offline/offline.dart';
 
 class Screen {
-  Screen({
+  new({
     required this.icon,
     required this.label,
     required this.widget,

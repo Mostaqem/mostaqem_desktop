@@ -14,7 +14,7 @@ import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class RecitersScreen extends ConsumerWidget {
-  const RecitersScreen({super.key});
+  const new({super.key});
   static final queryController = TextEditingController();
   static const pageSize = 20;
   @override

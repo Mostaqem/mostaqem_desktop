@@ -10,7 +10,7 @@ import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 import 'package:path_provider/path_provider.dart';
 
 class ShareRepository {
-  ShareRepository({
+  new({
     required this.context,
     required this.verse,
     required this.surahName,

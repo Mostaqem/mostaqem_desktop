@@ -7,7 +7,7 @@ import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 /// A scrollable lyrics widget that displays all lyrics with the current line
 /// highlighted.
 class ScrollableLyricsView extends ConsumerStatefulWidget {
-  const ScrollableLyricsView({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ScrollableLyricsView> createState() =>

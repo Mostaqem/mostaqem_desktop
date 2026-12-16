@@ -8,7 +8,7 @@ import 'package:mostaqem/src/shared/internet_checker/network_checker.dart'
     show getConnectionProvider;
 
 class BroadcastFullscreenWidget extends ConsumerStatefulWidget {
-  const BroadcastFullscreenWidget({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<BroadcastFullscreenWidget> createState() =>

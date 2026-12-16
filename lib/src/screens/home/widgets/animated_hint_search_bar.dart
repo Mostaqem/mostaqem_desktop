@@ -9,7 +9,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provid
 import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart';
 
 class AnimatedHintSearchBar extends ConsumerStatefulWidget {
-  const AnimatedHintSearchBar({
+  const new({
     required this.onChanged,
     required this.trailing,
     required this.hintTexts,

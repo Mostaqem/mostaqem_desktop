@@ -18,7 +18,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:vector_graphics/vector_graphics_compat.dart';
 
 class NormalPlayer extends ConsumerStatefulWidget {
-  const NormalPlayer({required this.isFullScreen, super.key});
+  const new({required this.isFullScreen, super.key});
 
   final bool isFullScreen;
 

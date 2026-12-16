@@ -22,7 +22,7 @@ final reciterProvider = StateProvider<Reciter?>((ref) {
 });
 
 class SurahWidget extends ConsumerWidget {
-  const SurahWidget({super.key});
+  const new({super.key});
   static const pageSize = 30;
 
   Color getCardColor({

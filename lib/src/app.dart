@@ -14,7 +14,7 @@ import 'package:mostaqem/src/shared/I10n/app_localizations.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_widgets.dart';
 
 class MyApp extends ConsumerWidget {
-  const MyApp({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -100,7 +100,7 @@ class MyApp extends ConsumerWidget {
 }
 
 class Mostaqem extends StatelessWidget {
-  const Mostaqem({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

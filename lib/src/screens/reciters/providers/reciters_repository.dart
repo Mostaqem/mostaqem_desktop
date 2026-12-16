@@ -1,7 +1,6 @@
 // Parses untyped JSON from the reciters API.
 // ignore_for_file: avoid_dynamic_calls
 // ignore_for_file: inference_failure_on_untyped_parameter,
-// ignore_for_file: use_setters_to_change_properties
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mostaqem/src/core/dio/apis.dart';
@@ -23,7 +22,7 @@ abstract class RecitersRepository {
 }
 
 class RecitersImpl implements RecitersRepository {
-  RecitersImpl(this.ref);
+  new(this.ref);
   final Ref ref;
 
   @override

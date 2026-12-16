@@ -7,7 +7,7 @@ import 'package:mostaqem/src/screens/reading/data/script.dart';
 
 /// Fixes the ayah the player is on.
 class _AtAyah extends CurrentAyahIndex {
-  _AtAyah(this.ayah);
+  new(this.ayah);
   final int ayah;
 
   @override

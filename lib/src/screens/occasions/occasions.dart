@@ -9,7 +9,7 @@ import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class OccasionsScreen extends StatefulWidget {
-  const OccasionsScreen({super.key});
+  const new({super.key});
 
   @override
   State<OccasionsScreen> createState() => _OccasionsScreenState();

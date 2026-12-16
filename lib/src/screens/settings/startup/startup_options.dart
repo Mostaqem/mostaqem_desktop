@@ -5,7 +5,7 @@ import 'package:mostaqem/src/screens/settings/startup/provider/startup_provider.
 import 'package:mostaqem/src/screens/settings/startup/startup_state.dart';
 
 class StartupOptions extends StatelessWidget {
-  const StartupOptions({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

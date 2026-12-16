@@ -18,7 +18,7 @@ import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
 class FullScreenPlayControls extends ConsumerWidget {
-  const FullScreenPlayControls({super.key});
+  const new({super.key});
 
   Icon loopIcon(PlaylistMode state, Color color) {
     if (state == PlaylistMode.none) {

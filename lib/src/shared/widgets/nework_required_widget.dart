@@ -5,7 +5,7 @@ import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/shared/internet_checker/network_checker.dart';
 
 class NeworkRequiredWidget extends ConsumerWidget {
-  const NeworkRequiredWidget({required this.child, super.key});
+  const new({required this.child, super.key});
   final Widget child;
   @override
   Widget build(BuildContext context, WidgetRef ref) {

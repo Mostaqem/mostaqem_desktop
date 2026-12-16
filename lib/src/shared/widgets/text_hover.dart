@@ -4,7 +4,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provid
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class TextHover extends ConsumerWidget {
-  const TextHover({required this.text, super.key, this.onTap});
+  const new({required this.text, super.key, this.onTap});
 
   final String text;
   final VoidCallback? onTap;

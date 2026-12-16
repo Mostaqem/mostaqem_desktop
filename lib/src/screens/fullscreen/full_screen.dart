@@ -13,7 +13,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provid
 import 'package:soft_edge_blur/soft_edge_blur.dart';
 
 class FullScreenWidget extends ConsumerStatefulWidget {
-  const FullScreenWidget({required this.player, super.key});
+  const new({required this.player, super.key});
   final Album player;
 
   @override

@@ -4,7 +4,7 @@ import 'package:smtc_windows/smtc_windows.dart';
 
 /// Singleton class to manage SMTC instance
 class SmtcManager {
-  SmtcManager._();
+  new _();
   static final SmtcManager _instance = SmtcManager._();
   static SmtcManager get instance => _instance;
 

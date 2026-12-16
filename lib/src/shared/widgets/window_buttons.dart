@@ -3,7 +3,7 @@ import 'package:mostaqem/src/shared/widgets/app_menu_bar.dart';
 import 'package:window_manager/window_manager.dart';
 
 class WindowButtons extends StatelessWidget {
-  const WindowButtons({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

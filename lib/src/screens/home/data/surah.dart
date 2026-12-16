@@ -6,11 +6,11 @@ part 'surah.g.dart';
 
 @Freezed(toJson: true)
 abstract class Surah with _$Surah {
-  const factory Surah({
+  const factory({
     required int id,
     required String name,
     @JsonKey(name: 'makkia') required int revelationPlace,
   }) = _Surah;
 
-  factory Surah.fromJson(Map<String, dynamic> json) => _$SurahFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$SurahFromJson(json);
 }

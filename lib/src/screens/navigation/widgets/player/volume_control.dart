@@ -7,7 +7,7 @@ import 'package:mostaqem/src/screens/navigation/repository/player_repository.dar
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class VolumeControls extends ConsumerWidget {
-  const VolumeControls({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 class ScrollingText extends StatefulWidget {
-  const ScrollingText({
+  const new({
     required this.text,
     this.style,
     this.width = 100,

@@ -5,7 +5,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/player/broadcast/playing
 import 'package:mostaqem/src/screens/navigation/widgets/player/volume_control.dart';
 
 class BroadcastPlayer extends StatelessWidget {
-  const BroadcastPlayer({required this.isFullScreen, super.key});
+  const new({required this.isFullScreen, super.key});
   final bool isFullScreen;
   @override
   Widget build(BuildContext context) {

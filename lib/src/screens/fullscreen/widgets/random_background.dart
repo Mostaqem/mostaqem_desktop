@@ -8,7 +8,7 @@ import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 /// Fullscreen Unsplash background: shimmer while the first image loads,
 /// crossfade between images after that, retry button on error.
 class RandomBackground extends ConsumerStatefulWidget {
-  const RandomBackground({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<RandomBackground> createState() => _RandomBackgroundState();
@@ -67,7 +67,7 @@ class _RandomBackgroundState extends ConsumerState<RandomBackground> {
 /// "Change image" button that turns into a spinner until the next image is
 /// ready, and ignores clicks meanwhile.
 class NextImageButton extends ConsumerStatefulWidget {
-  const NextImageButton({required this.message, super.key});
+  const new({required this.message, super.key});
   final String message;
 
   @override
@@ -105,7 +105,7 @@ class _NextImageButtonState extends ConsumerState<NextImageButton> {
 }
 
 class _Shimmer extends StatefulWidget {
-  const _Shimmer();
+  const new();
 
   @override
   State<_Shimmer> createState() => _ShimmerState();

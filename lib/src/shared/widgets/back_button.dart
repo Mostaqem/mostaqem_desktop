@@ -5,7 +5,7 @@ import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -8,7 +8,7 @@ import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class QueueWidget extends ConsumerWidget {
-  const QueueWidget({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -10,7 +10,7 @@ import 'package:mostaqem/src/screens/settings/appearance/providers/squiggly_noti
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class BroadcastFullscreenControls extends ConsumerWidget {
-  const BroadcastFullscreenControls({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

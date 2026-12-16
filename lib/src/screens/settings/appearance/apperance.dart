@@ -7,7 +7,7 @@ import 'package:mostaqem/src/screens/settings/appearance/providers/squiggly_noti
 import 'package:mostaqem/src/screens/settings/appearance/providers/theme_notifier.dart';
 
 class ApperanceSettings extends ConsumerStatefulWidget {
-  const ApperanceSettings({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ApperanceSettings> createState() => _ApperanceSettingsState();
@@ -211,7 +211,7 @@ class _ApperanceSettingsState extends ConsumerState<ApperanceSettings> {
 }
 
 class ApperanceColor extends ConsumerWidget {
-  const ApperanceColor({
+  const new({
     required this.color,
     required this.isSelected,
     super.key,

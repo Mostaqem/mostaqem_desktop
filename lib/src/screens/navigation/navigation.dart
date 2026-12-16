@@ -20,7 +20,7 @@ import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 final isExtendedProvider = StateProvider<bool>((ref) => false);
 
 class Navigation extends ConsumerStatefulWidget {
-  const Navigation({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<Navigation> createState() => _NavigationState();
@@ -105,7 +105,7 @@ class _NavigationState extends ConsumerState<Navigation> {
 }
 
 class RightSide extends ConsumerWidget {
-  const RightSide({
+  const new({
     required this.children,
     required this.screenIndex,
     super.key,
@@ -169,7 +169,7 @@ class RightSide extends ConsumerWidget {
 }
 
 class LeftSide extends StatelessWidget {
-  const LeftSide({
+  const new({
     required this.children,
     required this.screenIndex,
     super.key,

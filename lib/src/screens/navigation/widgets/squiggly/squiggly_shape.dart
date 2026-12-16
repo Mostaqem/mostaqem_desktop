@@ -36,7 +36,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/squiggly/squiggly_slider
 class SquigglySliderTrackShape extends SliderTrackShape
     with BaseSliderTrackShape {
   /// Create a slider track that draws two rectangles with rounded outer edges.
-  const SquigglySliderTrackShape({
+  const new({
     this.squiggleAmplitude = 0.0,
     this.squiggleWavelength = 0.0,
     this.squigglePhaseFactor = 1.0,

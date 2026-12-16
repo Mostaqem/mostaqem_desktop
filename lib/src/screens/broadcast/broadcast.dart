@@ -11,7 +11,7 @@ import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/nework_required_widget.dart';
 
 class BroadcastScreen extends ConsumerWidget {
-  const BroadcastScreen({super.key});
+  const new({super.key});
   static final queryController = TextEditingController();
 
   @override

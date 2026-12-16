@@ -2,7 +2,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
 
 class AudioState {
-  AudioState({
+  new({
     this.isPlaying = false,
     this.position = Duration.zero,
     this.volume = 1.0,

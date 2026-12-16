@@ -9,7 +9,7 @@ import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 
 class DownloadOptions extends StatelessWidget {
-  const DownloadOptions({super.key});
+  const new({super.key});
 
   static final formKey = GlobalKey<FormState>();
 

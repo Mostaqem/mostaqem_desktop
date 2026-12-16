@@ -16,7 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:vector_graphics/vector_graphics_compat.dart';
 
 class AppMenuBar extends ConsumerWidget {
-  const AppMenuBar({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

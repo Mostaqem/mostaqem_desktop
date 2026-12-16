@@ -4,7 +4,7 @@ import 'package:mpris_service/mpris_service.dart';
 
 /// Singleton class to manage MPRIS instance
 class MprisManager {
-  MprisManager._();
+  new _();
   static final MprisManager _instance = MprisManager._();
   static MprisManager get instance => _instance;
 

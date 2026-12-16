@@ -12,7 +12,7 @@ final Provider<int?> recitationProvider = Provider((ref) {
 final recitationHeight = StateProvider<double>((ref) => 0);
 
 class RecitationWidget extends StatelessWidget {
-  const RecitationWidget({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

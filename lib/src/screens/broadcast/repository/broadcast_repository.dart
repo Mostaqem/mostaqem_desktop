@@ -11,7 +11,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'broadcast_repository.g.dart';
 
 class BroadcastRepository {
-  BroadcastRepository(this.ref);
+  new(this.ref);
   final Ref ref;
   final String baseAPI = APIs.mp3QuranAPI;
 

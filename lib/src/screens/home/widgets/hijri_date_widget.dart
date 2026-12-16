@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 class HijriDateWidget extends ConsumerStatefulWidget {
-  const HijriDateWidget({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<HijriDateWidget> createState() => _HijriDateWidgetState();

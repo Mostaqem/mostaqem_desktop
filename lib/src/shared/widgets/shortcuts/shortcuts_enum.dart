@@ -15,7 +15,7 @@ enum ShortcutsEnum {
   exitFullscreen(key: LogicalKeyboardKey.escape),
   quit(key: LogicalKeyboardKey.keyQ, control: true);
 
-  const ShortcutsEnum({
+  new({
     required this.key,
     this.control = false,
     this.hidden = false,
@@ -61,7 +61,7 @@ enum ShortcutsEnum {
 /// Lets plain keys (Space, arrows, Esc) reach a focused text field as typing;
 /// Ctrl shortcuts still fire while typing.
 class _AppActivator extends SingleActivator {
-  const _AppActivator(super.trigger, {super.control});
+  const new(super.trigger, {super.control});
 
   @override
   bool accepts(KeyEvent event, HardwareKeyboard state) {

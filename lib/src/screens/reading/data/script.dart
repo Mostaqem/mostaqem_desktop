@@ -6,10 +6,10 @@ part 'script.g.dart';
 
 @freezed
 abstract class Script with _$Script {
-  const factory Script({
+  const factory({
     @JsonKey(name: 'text') required String verse,
     @JsonKey(name: 'verse') required int verseNumber,
   }) = _Script;
 
-  factory Script.fromJson(Map<String, Object?> json) => _$ScriptFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$ScriptFromJson(json);
 }

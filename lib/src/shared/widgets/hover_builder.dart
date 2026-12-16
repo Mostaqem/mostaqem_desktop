@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class HoverBuilder extends StatefulWidget {
-  const HoverBuilder({required this.builder, super.key});
+  const new({required this.builder, super.key});
 
   final Widget Function(bool isHovered) builder;
 

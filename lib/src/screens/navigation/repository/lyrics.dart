@@ -1,5 +1,5 @@
 class AyahTiming {
-  AyahTiming({
+  new({
     required this.endTime,
     required this.ayah,
     required this.startTime,

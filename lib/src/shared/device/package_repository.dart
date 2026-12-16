@@ -11,7 +11,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 enum UpdateState { available, notAvailable }
 
 class PackageRepository {
-  PackageRepository(this.ref);
+  new(this.ref);
 
   Future<PackageInfo> getPackageInfo() => PackageInfo.fromPlatform();
   Ref ref;

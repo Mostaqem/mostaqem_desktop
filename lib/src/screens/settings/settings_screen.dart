@@ -13,7 +13,7 @@ import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const new({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
@@ -118,7 +118,7 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class LanguageSetting extends StatelessWidget {
-  const LanguageSetting({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -11,7 +11,7 @@ import 'package:mostaqem/src/screens/settings/appearance/providers/theme_notifie
 import 'package:vector_graphics/vector_graphics.dart';
 
 class InitialLoading extends ConsumerWidget {
-  InitialLoading({super.key});
+  new({super.key});
   final randomVerses = <LoadingVerse>[
     LoadingVerse(
       verse: 'وَكَانَ فَضْلُ اللَّهِ عَلَيْكَ عَظِيمًا',

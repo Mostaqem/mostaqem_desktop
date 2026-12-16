@@ -2,14 +2,14 @@ import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 
 class CachedAudioMetadata {
-  CachedAudioMetadata({
+  new({
     required this.surah,
     required this.reciter,
     required this.audioUrl,
   });
 
   // Create from JSON
-  factory CachedAudioMetadata.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return CachedAudioMetadata(
       surah: Surah.fromJson(json['surah'] as Map<String, dynamic>),
       reciter: Reciter.fromJson(json['reciter'] as Map<String, dynamic>),

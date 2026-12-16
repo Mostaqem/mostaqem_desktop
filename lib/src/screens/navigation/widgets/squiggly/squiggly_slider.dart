@@ -79,7 +79,7 @@ class SquigglySlider extends Slider {
   /// given unbounded constraints, it will attempt to make the track 144 pixels
   /// wide (with margins on each side) and will shrink-wrap vertically.
   ///
-  const SquigglySlider({
+  const new({
     required super.value,
     required super.onChanged,
     super.key,

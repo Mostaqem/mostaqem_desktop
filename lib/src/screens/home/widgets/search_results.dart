@@ -16,7 +16,7 @@ import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:motor/motor.dart';
 
 class SearchResults extends StatefulWidget {
-  const SearchResults({super.key});
+  const new({super.key});
 
   @override
   State<SearchResults> createState() => _SearchResultsState();
@@ -372,7 +372,7 @@ class _SearchResultsState extends State<SearchResults> {
 }
 
 class _FadeInListItem extends StatefulWidget {
-  const _FadeInListItem({required this.child, this.delay = Duration.zero});
+  const new({required this.child, this.delay = Duration.zero});
   final Widget child;
   final Duration delay;
 
@@ -414,7 +414,7 @@ class _FadeInListItemState extends State<_FadeInListItem>
 }
 
 class _HoverBounceItem extends StatefulWidget {
-  const _HoverBounceItem({required this.builder});
+  const new({required this.builder});
 
   final Widget Function(bool isHovered) builder;
 
@@ -453,7 +453,7 @@ class _HoverBounceItemState extends State<_HoverBounceItem> {
 
 /// The surah number shown before the name of the surah that is playing.
 class _PlayingNumberBadge extends StatelessWidget {
-  const _PlayingNumberBadge({required this.number, super.key});
+  const new({required this.number, super.key});
 
   final int number;
 

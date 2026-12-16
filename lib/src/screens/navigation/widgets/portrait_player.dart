@@ -4,7 +4,7 @@ import 'package:mostaqem/src/screens/navigation/data/album.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/play_controls.dart';
 
 class PortraitPlayer extends StatelessWidget {
-  const PortraitPlayer({
+  const new({
     required this.height,
     required this.album,
     required this.width,

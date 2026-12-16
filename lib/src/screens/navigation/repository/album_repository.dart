@@ -8,7 +8,7 @@ import 'package:mostaqem/src/screens/navigation/repository/player_cache.dart';
 import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart';
 
 class AlbumRepository {
-  AlbumRepository(this.ref);
+  new(this.ref);
   final Ref ref;
 
   String createShortHash(int surahID, int? recitationID, int reciterID) {

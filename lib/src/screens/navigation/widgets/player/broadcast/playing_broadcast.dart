@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 
 class PlayingBroadcast extends ConsumerWidget {
-  const PlayingBroadcast({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

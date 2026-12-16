@@ -8,7 +8,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/player/recitation_widget
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class FullScreenControl extends ConsumerWidget {
-  const FullScreenControl({required this.isFullScreen, super.key});
+  const new({required this.isFullScreen, super.key});
 
   final bool isFullScreen;
 

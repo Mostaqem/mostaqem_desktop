@@ -13,7 +13,7 @@ import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_enum.dart';
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_label.dart';
 
 class AppShortcuts extends ConsumerWidget {
-  const AppShortcuts({required this.child, super.key});
+  const new({required this.child, super.key});
   final Widget child;
 
   @override

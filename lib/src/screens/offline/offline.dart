@@ -17,7 +17,7 @@ import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 import 'package:vector_graphics/vector_graphics_compat.dart';
 
 class DownloadsScreen extends ConsumerWidget {
-  const DownloadsScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -170,7 +170,7 @@ Future<void> _confirmDelete(
 }
 
 class _EmptyDownloads extends ConsumerWidget {
-  const _EmptyDownloads();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

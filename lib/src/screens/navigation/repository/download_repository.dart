@@ -22,7 +22,7 @@ final StateProvider<CancelToken> cancelTokenProvider =
 enum DownloadState { pending, downloading, finished, cancelled }
 
 class DownloadProgress {
-  DownloadProgress({
+  new({
     required this.count,
     required this.total,
     this.downloadState = DownloadState.pending,

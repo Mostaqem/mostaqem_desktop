@@ -24,7 +24,7 @@ final _downloadName = RegExp(r'^\d+(_\d+_\d+)?\.mp3$');
 bool isDownloadFileName(String name) => _downloadName.hasMatch(name);
 
 class OfflineRepository {
-  OfflineRepository(this.ref);
+  new(this.ref);
   final Ref ref;
 
   /// Top level only: the app saves downloads there, and walking a shared

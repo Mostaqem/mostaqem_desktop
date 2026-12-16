@@ -11,7 +11,7 @@ import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class PlayControls extends ConsumerStatefulWidget {
-  const PlayControls({this.scale = 2, super.key});
+  const new({this.scale = 2, super.key});
 
   final double scale;
 
@@ -241,7 +241,7 @@ class _PlayControlsState extends ConsumerState<PlayControls>
 }
 
 class NormalPlayerSlider extends ConsumerWidget {
-  const NormalPlayerSlider({
+  const new({
     required this.position,
     required this.duration,
     super.key,
@@ -278,7 +278,7 @@ class NormalPlayerSlider extends ConsumerWidget {
 }
 
 class SquigglyPlayerSlider extends ConsumerWidget {
-  const SquigglyPlayerSlider({
+  const new({
     required this.position,
     required this.duration,
     super.key,

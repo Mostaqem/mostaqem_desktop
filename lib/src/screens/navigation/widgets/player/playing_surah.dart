@@ -10,7 +10,7 @@ import 'package:mostaqem/src/shared/widgets/scrolling_text.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class PlayingSurah extends ConsumerWidget {
-  const PlayingSurah({required this.isFullScreen, super.key});
+  const new({required this.isFullScreen, super.key});
 
   final bool isFullScreen;
 
