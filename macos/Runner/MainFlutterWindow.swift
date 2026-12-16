@@ -15,17 +15,36 @@ class MainFlutterWindow: NSWindow {
     self.title = "Mostaqem"
     self.contentMinSize = NSSize(width: 1024, height: 600)
     self.center()
+    // Xcode/Spotify style: content under a transparent title bar, only the traffic lights show.
+    self.titleVisibility = .hidden
+    self.titlebarAppearsTransparent = true
+    self.styleMask.insert(.fullSizeContentView)
 
     FlutterMethodChannel(
         name: "app_window", binaryMessenger: flutterViewController.engine.binaryMessenger
       )
       .setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
-        guard let self = self, call.method == "setFullScreen", let value = call.arguments as? Bool else {
+        guard let self = self else { return }
+        switch call.method {
+        case "setFullScreen":
+          if let value = call.arguments as? Bool, self.styleMask.contains(.fullScreen) != value {
+            self.toggleFullScreen(nil)
+          }
+          result(nil)
+        case "startDrag":
+          if let event = self.currentEvent { self.performDrag(with: event) }
+          result(nil)
+        case "titleBarDoubleClick":
+          // Honor System Settings > Desktop & Dock > "Double-click a window's title bar to".
+          switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") {
+          case "Minimize": self.miniaturize(nil)
+          case "None": break
+          default: self.zoom(nil)
+          }
+          result(nil)
+        default:
           result(FlutterMethodNotImplemented)
-          return
         }
-        if self.styleMask.contains(.fullScreen) != value { self.toggleFullScreen(nil) }
-        result(nil)
       }
 
     FlutterMethodChannel(
