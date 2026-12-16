@@ -15,7 +15,6 @@ import 'package:mostaqem/src/screens/occasions/domain/occasions_repository.dart'
 import 'package:mostaqem/src/screens/occasions/occasions.dart';
 import 'package:mostaqem/src/shared/device/package_repository.dart';
 import 'package:mostaqem/src/shared/widgets/app_menu_bar.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 final isExtendedProvider = StateProvider<bool>((ref) => false);
 
@@ -68,7 +67,6 @@ class _NavigationState extends ConsumerState<Navigation> {
                 if (wideScreen) {
                   return Column(
                     children: [
-                      const WindowButtons(),
                       Expanded(
                         // The SizedBox below already makes room for the
                         // player, so lists don't need its bottom padding.

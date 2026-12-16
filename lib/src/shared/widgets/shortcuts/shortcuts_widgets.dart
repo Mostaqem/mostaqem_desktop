@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/posthog/posthog.dart';
@@ -18,9 +19,78 @@ class AppShortcuts extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return CallbackShortcuts(
+    final shortcuts = CallbackShortcuts(
       bindings: shortcutsBindings(context, ref),
       child: child,
+    );
+    if (!Platform.isMacOS) return shortcuts;
+
+    BuildContext dialogContext() =>
+        ref.read(goRouterProvider).routerDelegate.navigatorKey.currentContext ??
+        context;
+    // Replaces the whole native menu, so the standard items are listed too.
+    return PlatformMenuBar(
+      menus: [
+        PlatformMenu(
+          label: 'Mostaqem',
+          menus: [
+            const PlatformMenuItemGroup(
+              members: [PlatformProvidedMenuItem(type: .about)],
+            ),
+            PlatformMenuItemGroup(
+              members: [
+                PlatformMenuItem(
+                  label: 'Settings…',
+                  shortcut: const SingleActivator(
+                    LogicalKeyboardKey.comma,
+                    meta: true,
+                  ),
+                  onSelected: () =>
+                      ref.read(goRouterProvider).push('/settings'),
+                ),
+              ],
+            ),
+            const PlatformMenuItemGroup(
+              members: [PlatformProvidedMenuItem(type: .servicesSubmenu)],
+            ),
+            const PlatformMenuItemGroup(
+              members: [
+                PlatformProvidedMenuItem(type: .hide),
+                PlatformProvidedMenuItem(type: .hideOtherApplications),
+                PlatformProvidedMenuItem(type: .showAllApplications),
+              ],
+            ),
+            const PlatformMenuItemGroup(
+              members: [PlatformProvidedMenuItem(type: .quit)],
+            ),
+          ],
+        ),
+        const PlatformMenu(
+          label: 'Window',
+          menus: [
+            PlatformProvidedMenuItem(type: .minimizeWindow),
+            PlatformProvidedMenuItem(type: .zoomWindow),
+            PlatformProvidedMenuItem(type: .toggleFullScreen),
+          ],
+        ),
+        PlatformMenu(
+          label: 'Help',
+          menus: [
+            PlatformMenuItem(
+              label: 'Keyboard Shortcuts',
+              shortcut: const SingleActivator(LogicalKeyboardKey.f1),
+              onSelected: () {
+                captureEvent('shortcuts_help_opened', {'source': 'menu'});
+                showDialog<Dialog>(
+                  context: dialogContext(),
+                  builder: helpShortcuts,
+                );
+              },
+            ),
+          ],
+        ),
+      ],
+      child: shortcuts,
     );
   }
 }

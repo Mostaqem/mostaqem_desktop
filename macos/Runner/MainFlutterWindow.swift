@@ -12,6 +12,21 @@ class MainFlutterWindow: NSWindow {
     let windowFrame = self.frame
     self.contentViewController = flutterViewController
     self.setFrame(windowFrame, display: true)
+    self.title = "Mostaqem"
+    self.contentMinSize = NSSize(width: 1024, height: 600)
+    self.center()
+
+    FlutterMethodChannel(
+        name: "app_window", binaryMessenger: flutterViewController.engine.binaryMessenger
+      )
+      .setMethodCallHandler { [weak self] (call: FlutterMethodCall, result: @escaping FlutterResult) in
+        guard let self = self, call.method == "setFullScreen", let value = call.arguments as? Bool else {
+          result(FlutterMethodNotImplemented)
+          return
+        }
+        if self.styleMask.contains(.fullScreen) != value { self.toggleFullScreen(nil) }
+        result(nil)
+      }
 
     FlutterMethodChannel(
         name: "launch_at_startup", binaryMessenger: flutterViewController.engine.binaryMessenger

@@ -5,7 +5,6 @@ import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class QueueScreen extends ConsumerWidget {
   const new({super.key});
@@ -158,7 +157,6 @@ class QueueScreen extends ConsumerWidget {
             height: 100,
             child: const Column(
               children: [
-                WindowButtons(),
                 SizedBox(height: 10),
                 Align(alignment: Alignment.topLeft, child: AppBackButton()),
               ],

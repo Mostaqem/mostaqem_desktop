@@ -10,7 +10,6 @@ import 'package:mostaqem/src/screens/settings/startup/startup_options.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
 import 'package:mostaqem/src/shared/widgets/snackbar.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const new({super.key});
@@ -109,7 +108,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const Column(
-            children: [WindowButtons(), SizedBox(height: 10), AppBackButton()],
+            children: [SizedBox(height: 10), AppBackButton()],
           ),
         ],
       ),

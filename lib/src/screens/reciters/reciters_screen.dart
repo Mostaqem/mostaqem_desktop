@@ -11,7 +11,6 @@ import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class RecitersScreen extends ConsumerWidget {
   const new({super.key});
@@ -30,7 +29,6 @@ class RecitersScreen extends ConsumerWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const WindowButtons(),
           const SizedBox(height: 10),
           const Align(alignment: Alignment.topLeft, child: AppBackButton()),
           const SizedBox(height: 10),

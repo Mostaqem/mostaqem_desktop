@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/share/domain/share_repository.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class ShareScreen extends StatefulWidget {
   const new({
@@ -176,7 +175,6 @@ class _ShareScreenState extends State<ShareScreen> {
             color: Theme.of(context).colorScheme.surface,
             child: const Column(
               children: [
-                WindowButtons(),
                 SizedBox(height: 10),
                 Center(
                   child: Row(
