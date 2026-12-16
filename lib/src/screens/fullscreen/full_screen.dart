@@ -51,28 +51,30 @@ class _FullScreenWidgetState extends ConsumerState<FullScreenWidget> {
             },
             child: Stack(
               children: [
-                SoftEdgeBlur(
-                  edges: showControls
-                      ? [
-                          EdgeBlur(
-                            type: EdgeType.bottomEdge,
-                            size: 200,
-                            sigma: 25,
-                            tintColor: Colors.black.withValues(alpha: 0.5),
-                            controlPoints: [
-                              ControlPoint(
-                                position: 0.5,
-                                type: ControlPointType.visible,
-                              ),
-                              ControlPoint(
-                                position: 1,
-                                type: ControlPointType.transparent,
-                              ),
-                            ],
-                          ),
-                        ]
-                      : [],
-                  child: const RandomBackground(),
+                RandomBackground(
+                  wrap: (image) => SoftEdgeBlur(
+                    edges: showControls
+                        ? [
+                            EdgeBlur(
+                              type: EdgeType.bottomEdge,
+                              size: 200,
+                              sigma: 25,
+                              tintColor: Colors.black.withValues(alpha: 0.5),
+                              controlPoints: [
+                                ControlPoint(
+                                  position: 0.5,
+                                  type: ControlPointType.visible,
+                                ),
+                                ControlPoint(
+                                  position: 1,
+                                  type: ControlPointType.transparent,
+                                ),
+                              ],
+                            ),
+                          ]
+                        : [],
+                    child: image,
+                  ),
                 ),
 
                 Visibility(

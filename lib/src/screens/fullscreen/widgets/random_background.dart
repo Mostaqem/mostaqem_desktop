@@ -8,7 +8,12 @@ import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 /// Fullscreen Unsplash background: shimmer while the first image loads,
 /// crossfade between images after that, retry button on error.
 class RandomBackground extends ConsumerStatefulWidget {
-  const new({super.key});
+  const new({this.wrap, super.key});
+
+  /// Wraps each image, e.g. in an edge blur. Applied per image inside the
+  /// crossfade: effects that snapshot their child (SoftEdgeBlur) kept showing
+  /// the old picture when the image under them changed.
+  final Widget Function(Widget image)? wrap;
 
   @override
   ConsumerState<RandomBackground> createState() => _RandomBackgroundState();
@@ -53,19 +58,24 @@ class _RandomBackgroundState extends ConsumerState<RandomBackground> {
           ],
         ),
       ),
-      data: (url) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 400),
-        child: SizedBox.expand(
-          key: ValueKey(url),
+      data: (url) {
+        final image = SizedBox.expand(
           child: Image.network(url, fit: BoxFit.cover),
-        ),
-      ),
+        );
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 400),
+          child: KeyedSubtree(
+            key: ValueKey(url),
+            child: widget.wrap?.call(image) ?? image,
+          ),
+        );
+      },
     );
   }
 }
 
-/// "Change image" button that turns into a spinner until the next image is
-/// ready, and ignores clicks meanwhile.
+/// "Change image" button that turns into a progress ring (download progress
+/// when known) until the next image is ready, and ignores clicks meanwhile.
 class NextImageButton extends ConsumerStatefulWidget {
   const new({required this.message, super.key});
   final String message;
@@ -91,13 +101,18 @@ class _NextImageButtonState extends ConsumerState<NextImageButton> {
   Widget build(BuildContext context) {
     // Also spin while the provider itself refetches (empty-buffer fallback).
     final busy = _loading || ref.watch(fetchRandomImageProvider).isLoading;
+    final progress = ref.watch(nextImageProgressProvider);
     return ToolTipIconButton(
       message: widget.message,
       onPressed: _next,
       icon: busy
-          ? const SizedBox.square(
+          ? SizedBox.square(
               dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                // Indeterminate until bytes arrive, and once decoding.
+                value: progress == null || progress >= 1 ? null : progress,
+              ),
             )
           : const Icon(Icons.arrow_forward_outlined),
     );

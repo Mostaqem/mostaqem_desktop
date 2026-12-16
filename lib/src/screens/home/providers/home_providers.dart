@@ -4,6 +4,8 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart' show Options;
+import 'package:flutter_riverpod/flutter_riverpod.dart'
+    show Notifier, NotifierProvider;
 import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/apis.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
@@ -153,7 +155,7 @@ Duration? _noRetry(int retryCount, Object error) => null;
 class FetchRandomImage extends _$FetchRandomImage {
   static const _buffer = 1;
   static const _imageIdleTimeout = Duration(seconds: 15);
-  final _queue = <({String url, Future<bool> ready})>[];
+  final _queue = <_PendingImage>[];
   Size? _queueSize;
   var _refilling = false;
   var _seq = 0;
@@ -161,9 +163,10 @@ class FetchRandomImage extends _$FetchRandomImage {
   @override
   Future<String> build() async {
     _queue.clear();
+    final id = ++_seq;
     final urls = await _fetchUrls(_buffer + 1);
-    _queue.addAll(urls.skip(1).map((u) => (url: u, ready: _warm(u))));
-    await _warm(urls.first);
+    _queue.addAll(urls.skip(1).map(_PendingImage.new));
+    await _wait(_PendingImage(urls.first), id);
     return urls.first;
   }
 
@@ -174,11 +177,29 @@ class FetchRandomImage extends _$FetchRandomImage {
     if (_displaySize() != _queueSize) _queue.clear();
     unawaited(_refill());
     final id = ++_seq;
-    final ok = await img.ready;
+    final ok = await _wait(img, id);
     if (id != _seq) return;
     // Stalled or broken prefetch: skip it rather than show a blank image.
     if (!ok) return await next();
     state = AsyncData(img.url);
+  }
+
+  /// Waits for [img] while publishing its download progress to
+  /// [nextImageProgressProvider], unless a newer request (id) took over.
+  Future<bool> _wait(_PendingImage img, int id) async {
+    final progress = ref.read(nextImageProgressProvider.notifier);
+    void report() {
+      if (id == _seq) progress.report(img.progress.value);
+    }
+
+    img.progress.addListener(report);
+    report();
+    try {
+      return await img.ready;
+    } finally {
+      img.progress.removeListener(report);
+      if (id == _seq) progress.report(null);
+    }
   }
 
   Future<void> _refill() async {
@@ -186,7 +207,7 @@ class FetchRandomImage extends _$FetchRandomImage {
     _refilling = true;
     try {
       final urls = await _fetchUrls(_buffer - _queue.length);
-      _queue.addAll(urls.map((u) => (url: u, ready: _warm(u))));
+      _queue.addAll(urls.map(_PendingImage.new));
     } on Object catch (e) {
       // Next click falls back to invalidateSelf when the queue is empty.
       debugPrint('Background image prefetch failed: $e');
@@ -242,7 +263,8 @@ class FetchRandomImage extends _$FetchRandomImage {
   /// Downloads and decodes [url] into the ImageCache, like precacheImage.
   /// Completes false on error or when no bytes arrive for
   /// [_imageIdleTimeout], so a stalled download never blocks [next].
-  static Future<bool> _warm(String url) {
+  /// [progress] gets the downloaded fraction (null while unknown).
+  static Future<bool> _warm(String url, ValueNotifier<double?> progress) {
     final done = Completer<bool>();
     final image = NetworkImage(url);
     final stream = image.resolve(ImageConfiguration.empty);
@@ -250,6 +272,7 @@ class FetchRandomImage extends _$FetchRandomImage {
     Timer? idle;
     void finish({required bool ok}) {
       idle?.cancel();
+      if (ok) progress.value = 1;
       if (!done.isCompleted) done.complete(ok);
       stream.removeListener(listener);
       // NetworkImage can't cancel its socket; at least free the cache slot.
@@ -263,13 +286,44 @@ class FetchRandomImage extends _$FetchRandomImage {
 
     listener = ImageStreamListener(
       (_, _) => finish(ok: true),
-      onChunk: (_) => restartIdle(),
+      onChunk: (e) {
+        restartIdle();
+        final total = e.expectedTotalBytes;
+        progress.value = total == null || total <= 0
+            ? null
+            : (e.cumulativeBytesLoaded / total).clamp(0.0, 1.0);
+      },
       onError: (_, _) => finish(ok: false),
     );
     restartIdle();
     stream.addListener(listener);
     return done.future;
   }
+}
+
+/// A background image being downloaded and decoded ahead of display.
+class _PendingImage {
+  new(this.url) {
+    ready = FetchRandomImage._warm(url, progress);
+  }
+
+  final String url;
+  final progress = ValueNotifier<double?>(null);
+  late final Future<bool> ready;
+}
+
+/// Download progress (0..1, null while unknown or idle) of the background
+/// image [FetchRandomImage] is waiting on, for the "change image" button.
+final nextImageProgressProvider = NotifierProvider<NextImageProgress, double?>(
+  NextImageProgress.new,
+);
+
+class NextImageProgress extends Notifier<double?> {
+  @override
+  double? build() => null;
+
+  // ignore: use_setters_to_change_properties, state is the public read side.
+  void report(double? value) => state = value;
 }
 
 @riverpod
