@@ -13,8 +13,9 @@ add_library(mostaqem_media SHARED
   "src/mostaqem_window.cpp"
 )
 
-# C++/WinRT needs C++17; /EHsc because it reports failures as exceptions.
-target_compile_features(mostaqem_media PRIVATE cxx_std_17)
+# C++20: newer MSVC rejects the <experimental/coroutine> header C++/WinRT
+# falls back to under C++17. /EHsc because it reports failures as exceptions.
+target_compile_features(mostaqem_media PRIVATE cxx_std_20)
 target_compile_options(mostaqem_media PRIVATE /W4 /WX /EHsc /permissive-)
 target_compile_definitions(mostaqem_media PRIVATE
   UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)

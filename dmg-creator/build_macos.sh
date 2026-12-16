@@ -1,41 +1,34 @@
-app_path="build/macos/Build/Products/Release/Mostaqem.app";
-dev_email='ismailalamkhan@icloud.com';
-dev_id='Apple Development: ismailalamkhan@icloud.com (MMN4P53468)';
-dmg_name="mostaqem-macos.dmg";
+#!/bin/sh
+# Builds Mostaqem.app and packs it into mostaqem-macos.dmg.
+#
+# Signing is ad-hoc for now: Xcode signs the app with the "-" identity
+# (CODE_SIGN_IDENTITY[sdk=macosx*] in Runner.xcodeproj), so it runs on Apple
+# Silicon, but Gatekeeper warns on first launch (right-click > Open, or
+# System Settings > Privacy & Security > Open Anyway).
+#
+# With an Apple Developer account later: import the Developer ID certificate
+# into a keychain in CI, then re-sign the app and the DMG here with
+#   codesign --force --deep --options runtime \
+#     --entitlements macos/Runner/Release.entitlements \
+#     --sign "Developer ID Application: <name> (<team id>)" "$app_path"
+# and notarize the DMG with `xcrun notarytool submit --wait` and
+# `xcrun stapler staple`.
+set -e
 
-echo "- Building macOS app:";
-flutter build macos --dart-define-from-file .env;
+app_path="build/macos/Build/Products/Release/Mostaqem.app"
+dmg_name="mostaqem-macos.dmg"
 
-echo "- Checking codesigning identity:";
-security find-identity -p codesigning -v
+echo "- Building macOS app:"
+flutter build macos --dart-define-from-file .env
 
-echo "- Unlocking Keychain:";
-security unlock-keychain -p '' ~/Library/Keychains/build.keychain
+echo "- Checking the ad-hoc signature:"
+codesign --verify --deep --strict --verbose=2 "$app_path"
+codesign --display --verbose=2 "$app_path" 2>&1 | grep -E "Signature|TeamIdentifier"
 
-echo "- Code Signing APP:";
-sudo codesign --deep --force --verify --verbose --sign "$dev_id" --options runtime "$app_path"
+echo "- Creating DMG:"
+cd "./dmg-creator"
+rm -f "$dmg_name"
+appdmg ./config.json "$dmg_name"
 
-echo "- Code Sign APP verification:";
-codesign --verify --verbose "$app_path"
-
-echo "- Creating DMG:";
-cd "./dmg-creator";
-
-# removing DMG if exists.
-rm "$dmg_name";
-
-appdmg ./config.json "$dmg_name";
-# cd "../../";
-
-
-# as we move from the folder, keep a reference to the DMG path
-dmg_path="./$dmg_name";
-
-echo "- Code Signing DMG:";
-sudo codesign --deep --force --verify --verbose --sign "$dev_id" --options runtime "$dmg_path";
-
-echo "- Code Signing DMG verification:";
-codesign --verify --verbose "$dmg_path"
-
-echo "- Copy to root:";
-cp "$dmg_path" "../"
+echo "- Copy to root:"
+cp "./$dmg_name" "../"
