@@ -63,7 +63,7 @@ class _RandomBackgroundState extends ConsumerState<RandomBackground> {
           child: Image.network(url, fit: BoxFit.cover),
         );
         return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 400),
+        duration: const Duration(milliseconds: 400),
           child: KeyedSubtree(
             key: ValueKey(url),
             child: widget.wrap?.call(image) ?? image,

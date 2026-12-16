@@ -1,13 +1,36 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:mostaqem/src/core/windows_media/windows_media_manager.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 
-/// Singleton class to manage macOS Now Playing and Windows SMTC integration
-class NowPlayingManager {
+/// The system "now playing" controls: macOS Now Playing and Windows SMTC.
+abstract interface class NowPlayingManager {
+  /// The implementation for this platform: FFI on Windows, a method channel
+  /// to the runner on macOS.
+  static NowPlayingManager get instance => Platform.isWindows
+      ? WindowsMediaManager.instance
+      : MacNowPlayingManager.instance;
+
+  Future<void> init(PlayerNotifier playerNotifier);
+
+  void updateMetadata({
+    required String title,
+    required String artist,
+    Duration? duration,
+    String? artworkUrl,
+  });
+
+  void updatePlaybackState({required bool isPlaying});
+
+  void updatePosition({required Duration position, required Duration duration});
+}
+
+/// macOS Now Playing, through method channels to `MainFlutterWindow.swift`.
+class MacNowPlayingManager implements NowPlayingManager {
   new _();
-  static final NowPlayingManager _instance = NowPlayingManager._();
-  static NowPlayingManager get instance => _instance;
+  static final MacNowPlayingManager instance = MacNowPlayingManager._();
 
   static const _channel = MethodChannel('now_playing');
   static const _eventsChannel = MethodChannel('now_playing_events');
@@ -15,6 +38,7 @@ class NowPlayingManager {
   bool _initialized = false;
   PlayerNotifier? _playerNotifier;
 
+  @override
   Future<void> init(PlayerNotifier playerNotifier) async {
     if (_initialized) return;
 
@@ -41,6 +65,7 @@ class NowPlayingManager {
     _initialized = true;
   }
 
+  @override
   void updateMetadata({
     required String title,
     required String artist,
@@ -57,12 +82,14 @@ class NowPlayingManager {
     );
   }
 
+  @override
   void updatePlaybackState({required bool isPlaying}) {
     unawaited(
       _channel.invokeMethod('updatePlaybackState', {'isPlaying': isPlaying}),
     );
   }
 
+  @override
   void updatePosition({
     required Duration position,
     required Duration duration,

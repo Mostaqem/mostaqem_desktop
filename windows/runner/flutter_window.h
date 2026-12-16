@@ -6,7 +6,6 @@
 
 #include <memory>
 
-#include "media_controls.h"
 #include "win32_window.h"
 
 // A window that does nothing but host a Flutter view.
@@ -29,9 +28,6 @@ class FlutterWindow : public Win32Window {
 
   // The Flutter instance hosted by this window.
   std::unique_ptr<flutter::FlutterViewController> flutter_controller_;
-
-  // System media transport controls (media flyout and media keys).
-  std::unique_ptr<MediaControls> media_controls_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_
