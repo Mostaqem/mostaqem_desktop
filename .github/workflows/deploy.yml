@@ -2,10 +2,19 @@ name: Deploying
 on:
   release:
     types: [ released ]
+  # Re-publish an existing release to the AUR (Actions > Deploying > Run
+  # workflow). Winget has its own manual workflow, deploy_manual.yml.
+  workflow_dispatch:
+    inputs:
+      tag:
+        type: string
+        description: Release tag to publish to the AUR (e.g. v2.8.0)
+        required: true
 
 jobs:
   release_winget:
     name: Publishing to Winget
+    if: github.event_name == 'release'
     runs-on: windows-latest
     steps:
       - name: Checkout
@@ -29,3 +38,40 @@ jobs:
           token: ${{ secrets.PAT }}
           version: ${{ env.MAJOR}}.${{ env.MINOR }}.${{ env.PATCH }}
           fork-user: MezoPeeta
+
+  # Runs when a release is published (not while it is a draft), so the
+  # tarball the PKGBUILD downloads is public.
+  release_aur:
+    name: Publishing to AUR
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # AUR pkgver may not contain '-', so v2.9.0 -> 2.9.0 and
+      # v2.9.0-beta.1 -> 2.9.0_beta.1. pkgrel is 1 for every new version.
+      - name: Fill in the PKGBUILD
+        run: |
+          pkgver="${RELEASE_TAG#v}"
+          pkgver="${pkgver//-/_}"
+          case "$pkgver" in
+            [0-9]*) ;;
+            *) echo "::error::Tag $RELEASE_TAG is not vX.Y.Z"; exit 1 ;;
+          esac
+          sed -i -e "s/^pkgver=.*/pkgver=$pkgver/" -e "s/^pkgrel=.*/pkgrel=1/" linux/aur/PKGBUILD
+          grep -E '^(pkgver|pkgrel|epoch)=' linux/aur/PKGBUILD
+
+      # Checks the PKGBUILD in an Arch container, fills the checksums,
+      # writes .SRCINFO and pushes both to ssh://aur@aur.archlinux.org/mostaqem.git
+      - uses: KSXGitHub/github-actions-deploy-aur@v4.2.0
+        with:
+          pkgname: mostaqem
+          pkgbuild: linux/aur/PKGBUILD
+          updpkgsums: true
+          test: true
+          commit_username: ${{ secrets.AUR_USERNAME }}
+          commit_email: ${{ secrets.AUR_EMAIL }}
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: "Update to ${{ env.RELEASE_TAG }}"
