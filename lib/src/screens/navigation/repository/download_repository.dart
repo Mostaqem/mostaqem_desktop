@@ -2,7 +2,6 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/legacy.dart';
-import 'package:metadata_god/metadata_god.dart';
 import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
@@ -11,6 +10,7 @@ import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provid
 import 'package:mostaqem/src/screens/offline/repository/offline_repository.dart';
 import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart';
 import 'package:mostaqem/src/screens/settings/providers/download_cache.dart';
+import 'package:mostaqem/src/shared/audio_tags/audio_tags.dart';
 import 'package:path/path.dart' as p;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -209,9 +209,9 @@ class DownloadAudio extends _$DownloadAudio {
   }
 
   Future<void> writeMetaData(String filePath, Album album) async {
-    await MetadataGod.writeMetadata(
-      file: filePath,
-      metadata: Metadata(
+    await writeAudioTags(
+      filePath,
+      AudioTags(
         genre: 'Quran',
         discNumber: album.surah.id,
         title: album.surah.name,
