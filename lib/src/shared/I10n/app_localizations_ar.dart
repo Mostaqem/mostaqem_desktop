@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -285,4 +288,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get who_want_to_hear => 'من تريد ان تسمع؟';
+
+  @override
+  String get downloaded => 'السورة محمّلة';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String delete_download_confirm(String surah) {
+    return 'حذف سورة $surah من التحميلات؟';
+  }
+
+  @override
+  String get delete_download_failed =>
+      'تعذّر حذف الملف، أوقف تشغيله ثم حاول مرة أخرى';
+
+  @override
+  String get no_downloads_yet => 'لا توجد تحميلات بعد';
+
+  @override
+  String get no_downloads_hint =>
+      'السور التي تحمّلها ستظهر هنا للاستماع بدون إنترنت';
+
+  @override
+  String get browse_surahs => 'تصفّح السور';
 }

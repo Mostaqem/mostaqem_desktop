@@ -6,13 +6,12 @@ part 'recitation.g.dart';
 
 @freezed
 abstract class Recitation with _$Recitation {
-  const factory Recitation({
+  const factory({
     required int id,
     required String name,
     Reciter? reciter,
     @JsonKey(name: 'name_english') String? englishName,
   }) = _Recitation;
 
-  factory Recitation.fromJson(Map<String, Object?> json) =>
-      _$RecitationFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$RecitationFromJson(json);
 }

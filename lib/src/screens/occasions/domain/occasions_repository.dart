@@ -6,7 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'occasions_repository.g.dart';
 
 class OccasionsRepository {
-  OccasionsRepository(this.ref);
+  new(this.ref);
   Ref ref;
   bool isRamadan() {
     final today = HijriCalendar.now();
@@ -86,9 +86,7 @@ class OccasionsRepository {
 
   Future<List<Surah>> getSpecialSurahs() async {
     final surahs = await ref.watch(fetchAllChaptersProvider.future);
-    final surahsSpecial = surahs.getRange(0, 20).toList();
-    surahsSpecial.shuffle();
-    return surahsSpecial;
+    return surahs.getRange(0, 20).toList()..shuffle();
   }
 }
 
@@ -98,5 +96,5 @@ OccasionsRepository occasionsRepo(Ref ref) => OccasionsRepository(ref);
 @riverpod
 Future<List<Surah>> specialSurahs(Ref ref) async {
   final repository = ref.watch(occasionsRepoProvider);
-  return repository.getSpecialSurahs();
+  return await repository.getSpecialSurahs();
 }

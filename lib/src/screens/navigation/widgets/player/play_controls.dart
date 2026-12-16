@@ -1,9 +1,7 @@
-// ignore_for_file: strict_raw_type, inference_failure_on_instance_creation
-
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
@@ -13,7 +11,7 @@ import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class PlayControls extends ConsumerStatefulWidget {
-  const PlayControls({this.scale = 2, super.key});
+  const new({this.scale = 2, super.key});
 
   final double scale;
 
@@ -201,9 +199,8 @@ class _PlayControlsState extends ConsumerState<PlayControls>
                             value: player.buffering.inSeconds.toDouble(),
                             borderRadius: BorderRadius.circular(12),
                             valueColor: AlwaysStoppedAnimation(
-                              Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.2),
+                              Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: 0.2),
                             ),
                           ),
                         ),
@@ -243,11 +240,7 @@ class _PlayControlsState extends ConsumerState<PlayControls>
 }
 
 class NormalPlayerSlider extends ConsumerWidget {
-  const NormalPlayerSlider({
-    required this.position,
-    required this.duration,
-    super.key,
-  });
+  const new({required this.position, required this.duration, super.key});
 
   final double position;
   final double duration;
@@ -280,11 +273,7 @@ class NormalPlayerSlider extends ConsumerWidget {
 }
 
 class SquigglyPlayerSlider extends ConsumerWidget {
-  const SquigglyPlayerSlider({
-    required this.position,
-    required this.duration,
-    super.key,
-  });
+  const new({required this.position, required this.duration, super.key});
 
   final double position;
   final double duration;

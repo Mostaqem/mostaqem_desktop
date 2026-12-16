@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
@@ -8,30 +10,25 @@ import 'package:mostaqem/src/screens/reciters/providers/reciters_repository.dart
 import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
-import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_focus.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class RecitersScreen extends ConsumerWidget {
-  const RecitersScreen({super.key});
+  const new({super.key});
   static final queryController = TextEditingController();
   static const pageSize = 20;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final searchQuery = ref.watch(searchProvider('reciter')) ?? '';
-    final isTyping = ref.watch(searchProvider('reciter'))?.isEmpty ?? false;
+    final isTyping = ref.watch(searchProvider('reciter'))?.isNotEmpty ?? false;
     final defaultReciter = ref.watch(defaultReciterProvider);
     final searchedReciters = ref.watch(
       searchReciterProvider(query: searchQuery),
     );
-    final locale = ref.watch(localeProvider).languageCode;
-    final focusNode = ref.watch(textFieldFocusProvider);
 
     return Scaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const WindowButtons(),
           const SizedBox(height: 10),
           const Align(alignment: Alignment.topLeft, child: AppBackButton()),
           const SizedBox(height: 10),
@@ -54,27 +51,34 @@ class RecitersScreen extends ConsumerWidget {
                   color: Theme.of(context).colorScheme.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: ListTile(
-                  onTap: () {
-                    final surah = ref.read(currentSurahProvider);
-                    ref.read(playerProvider.notifier).play(surahID: surah!.id);
-                  },
-                  contentPadding: EdgeInsets.zero,
-
-                  title: Text(
-                    defaultReciter.name,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onPrimaryContainer,
-                    ),
-                  ),
-                  trailing: ToolTipIconButton(
-                    message: 'اختيار الشيخ للتالي',
-                    onPressed: () {
-                      ref
-                          .read(userReciterProvider.notifier)
-                          .setReciter(defaultReciter);
+                child: Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    onTap: () {
+                      final surah = ref.read(currentSurahProvider);
+                      unawaited(
+                        ref
+                            .read(playerProvider.notifier)
+                            .play(surahID: surah!.id),
+                      );
                     },
-                    icon: const Icon(Icons.queue_play_next_outlined),
+                    contentPadding: EdgeInsets.zero,
+
+                    title: Text(
+                      defaultReciter.name,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
+                    ),
+                    trailing: ToolTipIconButton(
+                      message: 'اختيار الشيخ للتالي',
+                      onPressed: () {
+                        ref
+                            .read(userReciterProvider.notifier)
+                            .setReciter(defaultReciter);
+                      },
+                      icon: const Icon(Icons.queue_play_next_outlined),
+                    ),
                   ),
                 ),
               ),
@@ -95,14 +99,9 @@ class RecitersScreen extends ConsumerWidget {
               Align(
                 child: SearchBar(
                   controller: queryController,
-                  // focusNode: focusNode,
-                  onTapOutside: (_) {
-                    focusNode?.unfocus();
-                    ref.read(shortcutsEnabledProvider.notifier).state = true;
-                  },
-                  onTap: () => ref
-                      .read(shortcutsEnabledProvider.notifier)
-                      .update((state) => !state),
+                  // Drop the cursor so Space/arrows work as shortcuts again.
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   onChanged: (value) async {
                     ref
                         .read(searchProvider('reciter').notifier)
@@ -151,9 +150,8 @@ class RecitersScreen extends ConsumerWidget {
                           height: 50,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.error.withValues(alpha: 0.1),
+                            color: Theme.of(context).colorScheme.error
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(context.tr.something_went_wrong),
@@ -166,9 +164,8 @@ class RecitersScreen extends ConsumerWidget {
                         child: Container(
                           height: 50,
                           decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.1),
+                            color: Theme.of(context).colorScheme.primary
+                                .withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
@@ -192,9 +189,11 @@ class RecitersScreen extends ConsumerWidget {
                                   .read(userReciterProvider.notifier)
                                   .setReciter(data[index]);
                               final surah = ref.read(currentSurahProvider);
-                              ref
-                                  .read(playerProvider.notifier)
-                                  .play(surahID: surah!.id);
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .play(surahID: surah!.id),
+                              );
                             },
                             title: Text(data[indexInPage].name),
                             trailing: Row(
@@ -204,20 +203,26 @@ class RecitersScreen extends ConsumerWidget {
                                 Tooltip(
                                   message: 'اختيار الشيخ افتراضي',
                                   preferBelow: false,
-                                  child: Radio(
-                                    value: ref.watch(defaultReciterProvider).id,
-                                    onChanged: (value) {
+                                  child: RadioGroup<int>(
+                                    groupValue: ref
+                                        .watch(defaultReciterProvider)
+                                        .id,
+                                    onChanged: (_) {
                                       ref
                                           .read(defaultReciterProvider.notifier)
                                           .setDefault(data[indexInPage]);
                                       final surah = ref.read(
                                         currentSurahProvider,
                                       );
-                                      ref
-                                          .read(playerProvider.notifier)
-                                          .play(surahID: surah!.id);
+                                      unawaited(
+                                        ref
+                                            .read(playerProvider.notifier)
+                                            .play(surahID: surah!.id),
+                                      );
                                     },
-                                    groupValue: data[indexInPage].id,
+                                    child: Radio<int>(
+                                      value: data[indexInPage].id,
+                                    ),
                                   ),
                                 ),
                                 ToolTipIconButton(
@@ -241,9 +246,11 @@ class RecitersScreen extends ConsumerWidget {
                                     final surah = ref.read(
                                       currentSurahProvider,
                                     );
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .play(surahID: surah!.id);
+                                    unawaited(
+                                      ref
+                                          .read(playerProvider.notifier)
+                                          .play(surahID: surah!.id),
+                                    );
                                   },
                                   icon: const Icon(Icons.play_arrow),
                                 ),
@@ -274,9 +281,11 @@ class RecitersScreen extends ConsumerWidget {
                                 .read(userReciterProvider.notifier)
                                 .setReciter(data[index]);
                             final surah = ref.read(currentSurahProvider);
-                            ref
-                                .read(playerProvider.notifier)
-                                .play(surahID: surah!.id);
+                            unawaited(
+                              ref
+                                  .read(playerProvider.notifier)
+                                  .play(surahID: surah!.id),
+                            );
                           },
                           title: Text(data[index].name),
                           trailing: Row(
@@ -286,20 +295,24 @@ class RecitersScreen extends ConsumerWidget {
                               Tooltip(
                                 message: 'اختيار الشيخ افتراضي',
                                 preferBelow: false,
-                                child: Radio(
-                                  value: ref.watch(defaultReciterProvider).id,
-                                  onChanged: (value) {
+                                child: RadioGroup<int>(
+                                  groupValue: ref
+                                      .watch(defaultReciterProvider)
+                                      .id,
+                                  onChanged: (_) {
                                     ref
                                         .read(defaultReciterProvider.notifier)
                                         .setDefault(data[index]);
                                     final surah = ref.read(
                                       currentSurahProvider,
                                     );
-                                    ref
-                                        .read(playerProvider.notifier)
-                                        .play(surahID: surah!.id);
+                                    unawaited(
+                                      ref
+                                          .read(playerProvider.notifier)
+                                          .play(surahID: surah!.id),
+                                    );
                                   },
-                                  groupValue: data[index].id,
+                                  child: Radio<int>(value: data[index].id),
                                 ),
                               ),
                               ToolTipIconButton(
@@ -321,9 +334,11 @@ class RecitersScreen extends ConsumerWidget {
                                       .read(userReciterProvider.notifier)
                                       .setReciter(data[index]);
                                   final surah = ref.read(currentSurahProvider);
-                                  ref
-                                      .read(playerProvider.notifier)
-                                      .play(surahID: surah!.id);
+                                  unawaited(
+                                    ref
+                                        .read(playerProvider.notifier)
+                                        .play(surahID: surah!.id),
+                                  );
                                 },
                                 icon: const Icon(Icons.play_arrow),
                               ),

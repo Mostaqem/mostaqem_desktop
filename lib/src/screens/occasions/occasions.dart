@@ -1,15 +1,14 @@
 import 'package:context_menus/context_menus.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/occasions/domain/occasions_repository.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class OccasionsScreen extends StatefulWidget {
-  const OccasionsScreen({super.key});
+  const new({super.key});
 
   @override
   State<OccasionsScreen> createState() => _OccasionsScreenState();
@@ -56,6 +55,8 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
 
             Center(
               child: SelectableText(
+                // Kept on one line so the verse is never split.
+                // ignore: lines_longer_than_80_chars
                 '" إِنَّ عِدَّةَ الشُّهُورِ عِندَ اللَّهِ اثْنَا عَشَرَ شَهْرًا فِي كِتَابِ اللَّهِ يَوْمَ خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ مِنْهَا أَرْبَعَةٌ حُرُمٌ ۚ ذَٰلِكَ الدِّينُ الْقَيِّمُ ۚ فَلَا تَظْلِمُوا فِيهِنَّ أَنفُسَكُمْ ۚ وَقَاتِلُوا الْمُشْرِكِينَ كَافَّةً كَمَا يُقَاتِلُونَكُمْ كَافَّةً ۚ وَاعْلَمُوا أَنَّ اللَّهَ مَعَ الْمُتَّقِينَ" ',
                 textAlign: TextAlign.center,
 
@@ -98,11 +99,6 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                                       .play(surahID: surah.id);
                                 },
                               ),
-                              ContextMenuButtonConfig(
-                                'قراءة السورة',
-                                onPressed: () =>
-                                    context.pushNamed('Reading', extra: surah),
-                              ),
                             ],
                           ),
                           child: InkWell(
@@ -123,9 +119,9 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                                   decoration: BoxDecoration(
                                     color: isHovered
                                         ? Theme.of(context).colorScheme.tertiary
-                                        : Theme.of(
-                                            context,
-                                          ).colorScheme.tertiaryContainer,
+                                        : Theme.of(context)
+                                              .colorScheme
+                                              .tertiaryContainer,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
@@ -134,12 +130,12 @@ class _OccasionsScreenState extends State<OccasionsScreen> {
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: isHovered
-                                          ? Theme.of(
-                                              context,
-                                            ).colorScheme.onTertiary
-                                          : Theme.of(
-                                              context,
-                                            ).colorScheme.onTertiaryContainer,
+                                          ? Theme.of(context)
+                                                .colorScheme
+                                                .onTertiary
+                                          : Theme.of(context)
+                                                .colorScheme
+                                                .onTertiaryContainer,
                                     ),
                                   ),
                                 );

@@ -4,7 +4,7 @@ import 'package:mpris_service/mpris_service.dart';
 
 /// Singleton class to manage MPRIS instance
 class MprisManager {
-  MprisManager._();
+  new _();
   static final MprisManager _instance = MprisManager._();
   static MprisManager get instance => _instance;
 
@@ -71,8 +71,9 @@ class MprisManager {
 
   void updatePlaybackStatus({required bool isPlaying}) {
     if (_mpris == null) return;
-    _mpris!.playbackStatus =
-        isPlaying ? MPRISPlaybackStatus.playing : MPRISPlaybackStatus.paused;
+    _mpris!.playbackStatus = isPlaying
+        ? MPRISPlaybackStatus.playing
+        : MPRISPlaybackStatus.paused;
   }
 
   void updatePosition({required Duration position}) {

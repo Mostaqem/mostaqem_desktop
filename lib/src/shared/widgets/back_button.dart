@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 class AppBackButton extends StatelessWidget {
-  const AppBackButton({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,12 +1,14 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/fullscreen_notifier.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class VolumeControls extends ConsumerWidget {
-  const VolumeControls({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,9 +25,9 @@ class VolumeControls extends ConsumerWidget {
             child: IconButton(
               onPressed: () {
                 if (player.volume > 0) {
-                  ref.read(playerProvider.notifier).handleVolume(0);
+                  unawaited(ref.read(playerProvider.notifier).handleVolume(0));
                 } else {
-                  ref.read(playerProvider.notifier).handleVolume(1);
+                  unawaited(ref.read(playerProvider.notifier).handleVolume(1));
                 }
               },
               icon: player.volume == 0

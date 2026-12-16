@@ -1,13 +1,14 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
+import 'package:mostaqem/src/core/utils/arabic_numbers.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
-import 'package:mostaqem/src/screens/reading/reading_screen.dart';
 import 'package:mostaqem/src/shared/widgets/back_button.dart';
-import 'package:mostaqem/src/shared/widgets/window_buttons.dart';
 
 class QueueScreen extends ConsumerWidget {
-  const QueueScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,11 +21,10 @@ class QueueScreen extends ConsumerWidget {
               builder: (context, ref, child) {
                 final queue = ref.watch(playerProvider).queue;
                 final playingSurah = ref.watch(playerProvider).queueIndex;
-                final locale = ref.watch(localeProvider).languageCode;
                 return ReorderableListView.builder(
                   itemCount: queue.length,
                   buildDefaultDragHandles: false,
-                  cacheExtent: 100,
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(100),
                   header: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
@@ -35,13 +35,13 @@ class QueueScreen extends ConsumerWidget {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.onSecondaryContainer,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSecondaryContainer,
                       ),
                     ),
                   ),
-                  onReorder: (oldIndex, newIndex) async {
+                  onReorderItem: (oldIndex, newIndex) async {
                     await ref
                         .read(playerProvider.notifier)
                         .moveItem(oldIndex, newIndex);
@@ -52,7 +52,9 @@ class QueueScreen extends ConsumerWidget {
                       key: ValueKey('$index-${queue[index].hashCode}'),
 
                       onTap: () {
-                        ref.read(playerProvider.notifier).playItem(index);
+                        unawaited(
+                          ref.read(playerProvider.notifier).playItem(index),
+                        );
                       },
 
                       tileColor: isSurahPlaying
@@ -74,9 +76,9 @@ class QueueScreen extends ConsumerWidget {
                                 child: Icon(
                                   Icons.drag_handle,
                                   color: isSurahPlaying
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondary
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary
                                       : null,
                                 ),
                               ),
@@ -85,9 +87,7 @@ class QueueScreen extends ConsumerWidget {
 
                           CircleAvatar(
                             radius: 13,
-                            child: Text(
-                              (index + 1).toString().toArabicNumbers,
-                            ),
+                            child: Text((index + 1).toString().toArabicNumbers),
                           ),
                         ],
                       ),
@@ -106,16 +106,20 @@ class QueueScreen extends ConsumerWidget {
                                 Icon(
                                   Icons.play_arrow,
                                   color: isSurahPlaying
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondary
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary
                                       : null,
                                 ),
                                 const Text('تشغيل السورة'),
                               ],
                             ),
                             onTap: () {
-                              ref.read(playerProvider.notifier).playItem(index);
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .playItem(index),
+                              );
                             },
                           ),
                           PopupMenuItem<String>(
@@ -125,18 +129,20 @@ class QueueScreen extends ConsumerWidget {
                                 Icon(
                                   Icons.delete,
                                   color: isSurahPlaying
-                                      ? Theme.of(
-                                          context,
-                                        ).colorScheme.onSecondary
+                                      ? Theme.of(context)
+                                            .colorScheme
+                                            .onSecondary
                                       : null,
                                 ),
                                 const Text('حذف السورة من قائمة التشغيل'),
                               ],
                             ),
                             onTap: () {
-                              ref
-                                  .read(playerProvider.notifier)
-                                  .removeItem(index);
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .removeItem(index),
+                              );
                             },
                           ),
                         ],
@@ -152,7 +158,6 @@ class QueueScreen extends ConsumerWidget {
             height: 100,
             child: const Column(
               children: [
-                WindowButtons(),
                 SizedBox(height: 10),
                 Align(alignment: Alignment.topLeft, child: AppBackButton()),
               ],

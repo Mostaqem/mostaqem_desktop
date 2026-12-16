@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/play_controls.dart';
 import 'package:mostaqem/src/screens/settings/appearance/providers/squiggly_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class BroadcastControls extends ConsumerStatefulWidget {
-  const BroadcastControls({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<BroadcastControls> createState() => _BroadcastControlsState();
@@ -99,9 +99,8 @@ class _BroadcastControlsState extends ConsumerState<BroadcastControls>
                             value: player.buffering.inSeconds.toDouble(),
                             borderRadius: BorderRadius.circular(12),
                             valueColor: AlwaysStoppedAnimation(
-                              Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.2),
+                              Theme.of(context).colorScheme.primary
+                                  .withValues(alpha: 0.2),
                             ),
                           ),
                         ),

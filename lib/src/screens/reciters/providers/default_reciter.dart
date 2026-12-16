@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -24,6 +26,7 @@ class DefaultReciter extends _$DefaultReciter {
 
   void setDefault(Reciter reciter) {
     state = reciter;
-    CacheHelper.setString('defaultReciter', jsonEncode(reciter));
+    captureEvent('default_reciter_changed', {'reciter_id': reciter.id});
+    unawaited(CacheHelper.setString('defaultReciter', jsonEncode(reciter)));
   }
 }

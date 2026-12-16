@@ -6,27 +6,25 @@ part 'reciters_data.g.dart';
 
 @Freezed(toJson: true)
 abstract class Reciter with _$Reciter {
-  const factory Reciter({
+  const factory({
     required int id,
     required String name,
     required List<MoshafData> moshaf,
     @Default(false) bool isDefault,
   }) = _Reciter;
 
-  factory Reciter.fromJson(Map<String, Object?> json) =>
-      _$ReciterFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$ReciterFromJson(json);
 }
 
 @Freezed(toJson: true)
 abstract class MoshafData with _$MoshafData {
-  const factory MoshafData({
+  const factory({
     required int id,
     required String name,
     required String server,
   }) = _MoshafData;
 
-  factory MoshafData.fromJson(Map<String, Object?> json) =>
-      _$MoshafDataFromJson(json);
+  factory fromJson(Map<String, Object?> json) => _$MoshafDataFromJson(json);
 }
 
 extension ReciterJsonExtension on Reciter {

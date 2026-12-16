@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_enum.dart';
 
 class ShortcutLabel extends StatelessWidget {
-  const ShortcutLabel({required this.shortcut, super.key});
+  const new({required this.shortcut, super.key});
   final ShortcutsEnum shortcut;
 
   @override

@@ -1,11 +1,7 @@
-// ignore_for_file: strict_raw_type, inference_failure_on_instance_creation,
-// ignore_for_file: invalid_use_of_protected_member,
-// ignore_for_file: invalid_use_of_visible_for_testing_member
-
 import 'dart:math';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/fullscreen/widgets/full_screen_controls.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/volume_control.dart';
@@ -14,7 +10,7 @@ import 'package:mostaqem/src/screens/settings/appearance/providers/squiggly_noti
 import 'package:mostaqem/src/shared/widgets/hover_builder.dart';
 
 class BroadcastFullscreenControls extends ConsumerWidget {
-  const BroadcastFullscreenControls({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -16,11 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # cnativeapi's build hook compiles against GTK, X11 and Xi, even for tests.
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev libxi-dev
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
 
       - name: Install dependencies
         run: flutter pub get
+
+      # *.g.dart and *.freezed.dart are git-ignored; generate them like build.yml.
+      - run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Run tests
         run: flutter test .

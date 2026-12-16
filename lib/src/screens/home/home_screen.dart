@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/home/widgets/animated_hint_search_bar.dart';
 import 'package:mostaqem/src/screens/home/widgets/hijri_date_widget.dart';
@@ -10,12 +10,12 @@ import 'package:mostaqem/src/screens/navigation/widgets/player/player_widget.dar
 import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isTyping = ref.watch(searchProvider('home'))?.isEmpty ?? false;
     final query = ref.watch(searchProvider('home'));
+    final isTyping = query?.isNotEmpty ?? false;
 
     return Row(
       children: [
@@ -44,6 +44,7 @@ class HomeScreen extends ConsumerWidget {
                           children: [
                             Align(
                               child: AnimatedHintSearchBar(
+                                query: query,
                                 onChanged: (value) {
                                   ref
                                       .read(searchProvider('home').notifier)
@@ -58,9 +59,8 @@ class HomeScreen extends ConsumerWidget {
                                             onPressed: () {
                                               ref
                                                   .read(
-                                                    searchProvider(
-                                                      'home',
-                                                    ).notifier,
+                                                    searchProvider('home')
+                                                        .notifier,
                                                   )
                                                   .clear();
                                             },

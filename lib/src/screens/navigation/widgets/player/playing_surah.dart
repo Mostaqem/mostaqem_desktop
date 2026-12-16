@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/player/player_widget.dart';
@@ -9,10 +11,7 @@ import 'package:mostaqem/src/shared/widgets/scrolling_text.dart';
 import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class PlayingSurah extends ConsumerWidget {
-  const PlayingSurah({
-    required this.isFullScreen,
-    super.key,
-  });
+  const new({required this.isFullScreen, super.key});
 
   final bool isFullScreen;
 
@@ -47,7 +46,7 @@ class PlayingSurah extends ConsumerWidget {
                 onTap: () {
                   final isLocalAudio = ref.read(isLocalProvider);
 
-                  if (isLocalAudio == false) {
+                  if (!isLocalAudio) {
                     final canPop = ref
                         .read(navigationProvider)
                         .canPop(expectedPath: '/reciters');
@@ -55,7 +54,7 @@ class PlayingSurah extends ConsumerWidget {
                       ref.read(goRouterProvider).pop();
                       return;
                     }
-                    ref.read(goRouterProvider).push('/reciters');
+                    unawaited(ref.read(goRouterProvider).push('/reciters'));
 
                     return;
                   }
@@ -69,9 +68,8 @@ class PlayingSurah extends ConsumerWidget {
                   child: ScrollingText(
                     text: reciter?.name ?? '',
                     style: TextStyle(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.onSecondaryContainer.withValues(alpha: 0.7),
+                      color: Theme.of(context).colorScheme.onSecondaryContainer
+                          .withValues(alpha: 0.7),
                     ),
                   ),
                 ),
@@ -90,18 +88,21 @@ class PlayingSurah extends ConsumerWidget {
           const SizedBox(width: 10),
           Visibility(
             visible: !ref.read(isLocalProvider),
-            child: ToolTipIconButton(
-              message: context.tr.recitations,
-              iconSize: 16,
-              onPressed: () {
-                final height = ref.read(recitationHeight);
-                if (height != 0) {
-                  ref.read(recitationHeight.notifier).state = 0;
-                  return;
-                }
-                ref.read(recitationHeight.notifier).state = 53;
-              },
-              icon: const Icon(Icons.import_contacts_outlined),
+            child: TapRegion(
+              groupId: RecitationWidget,
+              child: ToolTipIconButton(
+                message: context.tr.recitations,
+                iconSize: 16,
+                onPressed: () {
+                  final height = ref.read(recitationHeight);
+                  if (height != 0) {
+                    ref.read(recitationHeight.notifier).state = 0;
+                    return;
+                  }
+                  ref.read(recitationHeight.notifier).state = 53;
+                },
+                icon: const Icon(Icons.import_contacts_outlined),
+              ),
             ),
           ),
         ],

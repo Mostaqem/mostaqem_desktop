@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:github/github.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/shared/internet_checker/network_checker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher_string.dart';
@@ -10,7 +11,7 @@ import 'package:url_launcher/url_launcher_string.dart';
 enum UpdateState { available, notAvailable }
 
 class PackageRepository {
-  PackageRepository(this.ref);
+  new(this.ref);
 
   Future<PackageInfo> getPackageInfo() => PackageInfo.fromPlatform();
   Ref ref;
@@ -55,51 +56,49 @@ class PackageRepository {
       _githubRepoSlug,
     );
 
+    captureEvent('update_download_clicked');
     final os = Platform.operatingSystem;
     String? installUrl;
 
     switch (os) {
       case 'windows':
-        installUrl =
-            latestRelease.assets!
-                .firstWhere((element) => element.name!.contains('.exe'))
-                .browserDownloadUrl;
+        installUrl = latestRelease.assets!
+            .firstWhere((element) => element.name!.contains('.exe'))
+            .browserDownloadUrl;
         if (installUrl == null) return;
         await launchUrlString(installUrl);
       case 'linux':
         await launchUrlString(latestRelease.htmlUrl!);
       case 'macos':
-        installUrl =
-            latestRelease.assets!
-                .firstWhere((element) => element.name!.contains('.dmg'))
-                .browserDownloadUrl;
+        installUrl = latestRelease.assets!
+            .firstWhere((element) => element.name!.contains('.dmg'))
+            .browserDownloadUrl;
         if (installUrl == null) return;
-       await launchUrlString(installUrl);
+        await launchUrlString(installUrl);
     }
   }
 }
 
 final packageRepoProvider = Provider<PackageRepository>(PackageRepository.new);
 
-final downloadUpdateProvider = FutureProvider.autoDispose<void>((ref) async {
-  final repo = ref.watch(packageRepoProvider);
-  final checkUpdate = await ref.watch(checkUpdateProvider.future);
-  if (checkUpdate == UpdateState.available) {
-    return repo.downloadUpdate();
-  }
-  return;
-});
+final FutureProvider<void> downloadUpdateProvider =
+    FutureProvider.autoDispose<void>((ref) async {
+      final repo = ref.watch(packageRepoProvider);
+      final checkUpdate = await ref.watch(checkUpdateProvider.future);
+      if (checkUpdate == UpdateState.available) {
+        return await repo.downloadUpdate();
+      }
+      return;
+    });
 
-final checkUpdateProvider = FutureProvider.autoDispose<UpdateState>((
-  ref,
-) async {
-  final repo = ref.watch(packageRepoProvider);
-  return repo.checkUpdate();
-});
+final FutureProvider<UpdateState> checkUpdateProvider =
+    FutureProvider.autoDispose<UpdateState>((ref) async {
+      final repo = ref.watch(packageRepoProvider);
+      return await repo.checkUpdate();
+    });
 
-final getCurrentVersionProvider = FutureProvider.autoDispose<String>((
-  ref,
-) async {
-  final repo = ref.watch(packageRepoProvider);
-  return repo.currentVersion();
-});
+final FutureProvider<String> getCurrentVersionProvider =
+    FutureProvider.autoDispose<String>((ref) async {
+      final repo = ref.watch(packageRepoProvider);
+      return await repo.currentVersion();
+    });

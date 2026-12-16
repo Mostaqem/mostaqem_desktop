@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A variant of the default circle thumb shape
 /// Similar to the one found in Android 13 Media control
 class LineThumbShape extends SliderComponentShape {
-  const LineThumbShape({this.thumbSize = const Size(6, 18)});
+  const new({this.thumbSize = const Size(6, 18)});
 
   /// The size of the thumb
   final Size thumbSize;

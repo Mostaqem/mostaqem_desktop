@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
 
 class ScrollingText extends StatefulWidget {
-  const ScrollingText({
+  const new({
     required this.text,
     this.style,
     this.width = 100,
@@ -59,7 +61,7 @@ class _ScrollingTextState extends State<ScrollingText>
     _isOverflowing = _textWidth > widget.width;
 
     if (_isOverflowing && mounted) {
-      _startScrolling();
+      unawaited(_startScrolling());
     }
   }
 

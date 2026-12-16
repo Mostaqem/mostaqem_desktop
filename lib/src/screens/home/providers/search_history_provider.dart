@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/screens/home/data/search_history_item.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -27,6 +28,11 @@ class SearchHistory extends _$SearchHistory {
 
   Future<void> add(int itemId, String itemName, SearchType type) async {
     if (itemName.trim().isEmpty) return;
+
+    captureEvent('search_result_selected', {
+      'result_type': type.name,
+      'item_id': itemId,
+    });
 
     await future;
 

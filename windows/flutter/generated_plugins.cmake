@@ -6,17 +6,14 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   dynamic_color
   media_kit_libs_windows_audio
-  screen_retriever_windows
-  share_plus
   url_launcher_windows
-  window_manager
+  share_plus
   windows_taskbar
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST
   flutter_discord_rpc
-  metadata_god
-  smtc_windows
+  jni
 )
 
 set(PLUGIN_BUNDLED_LIBRARIES)

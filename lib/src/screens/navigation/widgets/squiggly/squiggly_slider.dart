@@ -1,6 +1,7 @@
+// Long package import paths cannot be wrapped.
 // ignore_for_file: lines_longer_than_80_chars
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/squiggly/line_thumb.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/squiggly/squiggly_shape.dart';
 
@@ -78,7 +79,7 @@ class SquigglySlider extends Slider {
   /// given unbounded constraints, it will attempt to make the track 144 pixels
   /// wide (with margins on each side) and will shrink-wrap vertically.
   ///
-  const SquigglySlider({
+  const new({
     required super.value,
     required super.onChanged,
     super.key,

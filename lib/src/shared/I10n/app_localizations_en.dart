@@ -1,5 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -285,4 +288,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get who_want_to_hear => 'Who do you want to hear?';
+
+  @override
+  String get downloaded => 'Downloaded';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String delete_download_confirm(String surah) {
+    return 'Delete $surah from your downloads?';
+  }
+
+  @override
+  String get delete_download_failed =>
+      'Couldn\'t delete the file. Stop playing it and try again.';
+
+  @override
+  String get no_downloads_yet => 'No downloads yet';
+
+  @override
+  String get no_downloads_hint =>
+      'Surahs you download will appear here to listen offline';
+
+  @override
+  String get browse_surahs => 'Browse surahs';
 }

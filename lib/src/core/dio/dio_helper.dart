@@ -1,3 +1,4 @@
+// Dio's request methods are generic; responses here are untyped JSON.
 // ignore_for_file: inference_failure_on_function_invocation
 
 import 'package:dio/dio.dart';
@@ -12,7 +13,13 @@ DioHelper dioHelper(Ref ref) => DioHelper();
 bool isProduction = const bool.fromEnvironment('dart.vm.product');
 
 class DioHelper {
-  final dio = Dio();
+  // receiveTimeout is per byte event: slow but moving responses still finish.
+  final dio = Dio(
+    BaseOptions(
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
 
   Future<Response<dynamic>> getHTTP(
     String url, {
@@ -28,7 +35,7 @@ class DioHelper {
 
   Future<Response<dynamic>> postHTTP(
     String url,
-    Map<String,dynamic> data,
+    Map<String, dynamic> data,
     String? baseAPI,
   ) async {
     final uri = baseAPI ?? APIs.baseAPIURL;

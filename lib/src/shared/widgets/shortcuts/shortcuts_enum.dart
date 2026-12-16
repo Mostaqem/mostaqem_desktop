@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 enum ShortcutsEnum {
@@ -15,11 +15,7 @@ enum ShortcutsEnum {
   exitFullscreen(key: LogicalKeyboardKey.escape),
   quit(key: LogicalKeyboardKey.keyQ, control: true);
 
-  const ShortcutsEnum({
-    required this.key,
-    this.control = false,
-    this.hidden = false,
-  });
+  new({required this.key, this.control = false, this.hidden = false});
   final LogicalKeyboardKey key;
   final bool control;
   final bool hidden;
@@ -55,5 +51,20 @@ enum ShortcutsEnum {
     callback();
   }
 
-  ShortcutActivator get activator => SingleActivator(key, control: control);
+  ShortcutActivator get activator => _AppActivator(key, control: control);
+}
+
+/// Lets plain keys (Space, arrows, Esc) reach a focused text field as typing;
+/// Ctrl shortcuts still fire while typing.
+class _AppActivator extends SingleActivator {
+  const new(super.trigger, {super.control});
+
+  @override
+  bool accepts(KeyEvent event, HardwareKeyboard state) {
+    final isTyping =
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<EditableText>() !=
+        null;
+    return (control || !isTyping) && super.accepts(event, state);
+  }
 }

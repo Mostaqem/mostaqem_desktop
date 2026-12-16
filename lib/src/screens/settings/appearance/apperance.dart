@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
-
 import 'package:mostaqem/src/screens/settings/appearance/providers/apperance_providers.dart';
 import 'package:mostaqem/src/screens/settings/appearance/providers/squiggly_notifier.dart';
 import 'package:mostaqem/src/screens/settings/appearance/providers/theme_notifier.dart';
 
 class ApperanceSettings extends ConsumerStatefulWidget {
-  const ApperanceSettings({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ApperanceSettings> createState() => _ApperanceSettingsState();
@@ -212,11 +211,7 @@ class _ApperanceSettingsState extends ConsumerState<ApperanceSettings> {
 }
 
 class ApperanceColor extends ConsumerWidget {
-  const ApperanceColor({
-    required this.color,
-    required this.isSelected,
-    super.key,
-  });
+  const new({required this.color, required this.isSelected, super.key});
   final Color color;
   final bool isSelected;
   Color changeColorLightness(Color color, double lightness) =>

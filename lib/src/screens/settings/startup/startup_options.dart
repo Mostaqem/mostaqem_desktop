@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/settings/startup/provider/startup_provider.dart';
 import 'package:mostaqem/src/screens/settings/startup/startup_state.dart';
 
 class StartupOptions extends StatelessWidget {
-  const StartupOptions({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

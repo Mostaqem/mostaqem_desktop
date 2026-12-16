@@ -6,7 +6,7 @@ part 'discord_provider.g.dart';
 
 class DiscordRepository {
   final _largeImage = 'discord_im';
-  final _instance = FlutterDiscordRPC.instance;
+  final FlutterDiscordRPC _instance = FlutterDiscordRPC.instance;
 
   static Future<void> initializeDiscord() async {
     await FlutterDiscordRPC.initialize(Constants.discordAPPID);
@@ -49,7 +49,7 @@ Future<void> updateRPCDiscord(
   required String url,
 }) async {
   final discord = DiscordRepository();
-  return discord.updateDiscordPresence(
+  return await discord.updateDiscordPresence(
     surahName: surahName,
     reciter: reciter,
     url: url,
@@ -59,5 +59,5 @@ Future<void> updateRPCDiscord(
 @riverpod
 Future<void> clearRPCDiscord(Ref ref) async {
   final discord = DiscordRepository();
-  return discord.clearDiscordPresence();
+  return await discord.clearDiscordPresence();
 }

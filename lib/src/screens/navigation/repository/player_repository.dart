@@ -1,14 +1,12 @@
-// ignore_for_file: inference_failure_on_instance_creation
-
 import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
-import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:mostaqem/src/core/SMTC/smtc_provider.dart';
 import 'package:mostaqem/src/core/discord/discord_provider.dart';
 import 'package:mostaqem/src/core/mpris/mpris_repository.dart';
+import 'package:mostaqem/src/core/now_playing/now_playing_manager.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
@@ -26,12 +24,22 @@ import 'package:youtube_explode_dart/youtube_explode_dart.dart';
 
 part 'player_repository.g.dart';
 
+/// `m:ss`-style time for the player: `01:05`, or `1:30:45` past an hour.
+String formatDuration(Duration duration) {
+  final hours = duration.inHours;
+  final minutes = duration.inMinutes.remainder(60);
+  final seconds = duration.inSeconds.remainder(60);
 
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+  final hoursStr = hours > 0 ? '$hours:' : '';
+  return '$hoursStr${twoDigits(minutes)}:${twoDigits(seconds)}';
+}
 
 @riverpod
 class PlayerNotifier extends _$PlayerNotifier {
   final player = Player();
-  int bufferSize = 3;
+  static const _bufferSize = 3;
   bool _hasRestoredPosition = false;
 
   @override
@@ -42,17 +50,19 @@ class PlayerNotifier extends _$PlayerNotifier {
 
     final cachedSurah = ref.read(playerCacheProvider());
     if (cachedSurah != null) {
-      player.open(
-        Media(
-          cachedSurah.url,
-          extras: {
-            'surah': cachedSurah.surah.toJson(),
-            'reciter': cachedSurah.reciter.toJsonDeep(),
-            'recitationID': cachedSurah.recitationID,
-            'url': cachedSurah.url,
-          },
+      unawaited(
+        player.open(
+          Media(
+            cachedSurah.url,
+            extras: {
+              'surah': cachedSurah.surah.toJson(),
+              'reciter': cachedSurah.reciter.toJsonDeep(),
+              'recitationID': cachedSurah.recitationID,
+              'url': cachedSurah.url,
+            },
+          ),
+          play: false,
         ),
-        play: false,
       );
       debugPrint(cachedSurah.position.toString());
       return audioState.copyWith(
@@ -66,19 +76,25 @@ class PlayerNotifier extends _$PlayerNotifier {
 
   void init() {
     if (Platform.isLinux) {
-      MprisManager.instance.init(ref);
+      unawaited(MprisManager.instance.init(ref));
     }
-    if (Platform.isWindows) {
-      SmtcManager.instance.init(this);
+    if (Platform.isMacOS || Platform.isWindows) {
+      unawaited(NowPlayingManager.instance.init(this));
     }
 
+    // Silently prefetch fullscreen backgrounds once audio first plays.
+    unawaited(
+      player.stream.playing
+          .firstWhere((playing) => playing)
+          .then((_) => ref.read(fetchRandomImageProvider)),
+    );
 
     player.stream.playlist.listen((data) {
       if (data.medias.length == 1) {
         if (isLocalAudio()) {
-          addLocalQueue();
+          unawaited(addLocalQueue());
         } else {
-          _checkAndPreload(data.index, medias: data.medias);
+          unawaited(_checkAndPreload(data.index, medias: data.medias));
         }
       }
 
@@ -118,37 +134,35 @@ class PlayerNotifier extends _$PlayerNotifier {
         );
       }
 
-      if (Platform.isWindows && currentAlbum != null) {
-        SmtcManager.instance.updateMetadata(
-          reciterName: currentAlbum.reciter.name,
-          surah: currentAlbum.surah.name,
+      if ((Platform.isMacOS || Platform.isWindows) && currentAlbum != null) {
+        NowPlayingManager.instance.updateMetadata(
+          title: currentAlbum.surah.name,
+          artist: currentAlbum.reciter.name,
+          duration: state.duration,
         );
-        if (state.duration > Duration.zero) {
-          SmtcManager.instance.updateTimeline(
-            position: state.position,
-            duration: state.duration,
-          );
-        }
       }
     });
 
     player.stream.position.listen((position) {
       state = state.copyWith(position: position);
       if (state.album != null) {
-        ref
-            .read(playerCacheProvider().notifier)
-            .setAlbum(
-              Album(
-                surah: state.album!.surah,
-                reciter: state.album!.reciter,
-                url: state.album!.url,
-                position: position.inMilliseconds,
-                recitationID: state.album!.recitationID,
+        unawaited(
+          ref
+              .read(playerCacheProvider().notifier)
+              .setAlbum(
+                Album(
+                  surah: state.album!.surah,
+                  reciter: state.album!.reciter,
+                  url: state.album!.url,
+                  position: position.inMilliseconds,
+                  recitationID: state.album!.recitationID,
+                ),
               ),
-            );
+        );
       }
-       if (Platform.isWindows && state.duration > Duration.zero) {
-        SmtcManager.instance.updateTimeline(
+      if ((Platform.isMacOS || Platform.isWindows) &&
+          state.duration > Duration.zero) {
+        NowPlayingManager.instance.updatePosition(
           position: position,
           duration: state.duration,
         );
@@ -167,11 +181,12 @@ class PlayerNotifier extends _$PlayerNotifier {
           length: duration,
         );
       }
-         if (Platform.isWindows &&
+      if ((Platform.isMacOS || Platform.isWindows) &&
           state.album != null &&
           duration > Duration.zero) {
-        SmtcManager.instance.updateTimeline(
-          position: state.position,
+        NowPlayingManager.instance.updateMetadata(
+          title: state.album!.surah.name,
+          artist: state.album!.reciter.name,
           duration: duration,
         );
       }
@@ -198,8 +213,8 @@ class PlayerNotifier extends _$PlayerNotifier {
       if (Platform.isLinux) {
         MprisManager.instance.updatePlaybackStatus(isPlaying: playing);
       }
-        if (Platform.isWindows) {
-        SmtcManager.instance.updatePlaybackStatus(isPlaying: playing);
+      if (Platform.isMacOS || Platform.isWindows) {
+        NowPlayingManager.instance.updatePlaybackState(isPlaying: playing);
       }
 
       if (state.album != null) {
@@ -216,20 +231,6 @@ class PlayerNotifier extends _$PlayerNotifier {
         }
       }
     });
-  }
-
-  String formatDuration(Duration duration) {
-    final hours = duration.inHours;
-    final minutes = duration.inMinutes.remainder(60);
-    final seconds = duration.inSeconds.remainder(60);
-
-    String twoDigits(int n) => n.toString().padLeft(2, '0');
-
-    final hoursStr = hours > 0 ? '$hours:' : '';
-    final minutesStr = twoDigits(minutes);
-    final secondsStr = twoDigits(seconds);
-
-    return '$hoursStr$minutesStr:$secondsStr';
   }
 
   bool isFirstChapter() => state.queueIndex == 0;
@@ -270,7 +271,6 @@ class PlayerNotifier extends _$PlayerNotifier {
     }
 
     final chosenReciter = ref.watch(userReciterProvider);
-    print('ChosenReciter: $chosenReciter');
 
     // // Check if the surah is already in the current queue
     // final existingIndex = state.queue.indexWhere(
@@ -289,6 +289,11 @@ class PlayerNotifier extends _$PlayerNotifier {
           recitationID: recitationID,
         );
     await _openAlbum(album);
+    captureEvent('surah_played', {
+      'surah_id': album.surah.id,
+      'reciter_id': album.reciter.id,
+      'recitation_id': album.recitationID,
+    });
   }
 
   Future<void> playYoutube({required String url, required String title}) async {
@@ -305,19 +310,19 @@ class PlayerNotifier extends _$PlayerNotifier {
     final mode = player.state.playlistMode;
 
     if (mode == PlaylistMode.none) {
-      player.setPlaylistMode(PlaylistMode.single);
+      unawaited(player.setPlaylistMode(PlaylistMode.single));
       state = state.copyWith(loop: PlaylistMode.single);
 
       return;
     }
     if (mode == PlaylistMode.single) {
-      player.setPlaylistMode(PlaylistMode.loop);
+      unawaited(player.setPlaylistMode(PlaylistMode.loop));
       state = state.copyWith(loop: PlaylistMode.loop);
 
       return;
     }
     if (mode == PlaylistMode.loop) {
-      player.setPlaylistMode(PlaylistMode.none);
+      unawaited(player.setPlaylistMode(PlaylistMode.none));
       state = state.copyWith(loop: PlaylistMode.none);
 
       return;
@@ -381,6 +386,11 @@ class PlayerNotifier extends _$PlayerNotifier {
         },
       ),
     );
+    captureEvent('surah_added_to_queue', {
+      'surah_id': album.surah.id,
+      'reciter_id': album.reciter.id,
+      'position': 'end',
+    });
   }
 
   Future<void> shuffle() async {
@@ -394,8 +404,11 @@ class PlayerNotifier extends _$PlayerNotifier {
     return extras.map((e) => Album.fromJson(e!)).toList();
   }
 
+  /// [toIndex] is the item's final position (`onReorderItem`); media_kit's
+  /// `move` inserts before the original index instead, one more when moving
+  /// down.
   Future<void> moveItem(int fromIndex, int toIndex) async {
-    await player.move(fromIndex, toIndex);
+    await player.move(fromIndex, toIndex > fromIndex ? toIndex + 1 : toIndex);
   }
 
   Future<void> addItemNext(int surahID) async {
@@ -419,6 +432,11 @@ class PlayerNotifier extends _$PlayerNotifier {
       ),
     );
     await player.move(lastIndex, player.state.playlist.index + 1);
+    captureEvent('surah_added_to_queue', {
+      'surah_id': album.surah.id,
+      'reciter_id': album.reciter.id,
+      'position': 'next',
+    });
   }
 
   Future<void> playItem(int index) async {
@@ -428,6 +446,7 @@ class PlayerNotifier extends _$PlayerNotifier {
   Future<void> playBroadcast(String url, String name) async {
     await player.open(Media(url));
     state = state.copyWith(broadcastName: name);
+    captureEvent('broadcast_played', {'broadcast_name': name});
   }
 
   Future<void> removeItem(int index) async {
@@ -454,42 +473,44 @@ class PlayerNotifier extends _$PlayerNotifier {
   }
 
   void windowThumbnailBar() {
-    WindowsTaskbar.setFlashTaskbarAppIcon();
+    unawaited(WindowsTaskbar.setFlashTaskbarAppIcon());
 
-    WindowsTaskbar.setThumbnailToolbar([
-      ThumbnailToolbarButton(
-        ThumbnailToolbarAssetIcon('assets/img/skip_previous.ico'),
-        'بعد',
-        () async {
-          await playNext();
-        },
-      ),
-      if (state.isPlaying)
+    unawaited(
+      WindowsTaskbar.setThumbnailToolbar([
         ThumbnailToolbarButton(
-          ThumbnailToolbarAssetIcon('assets/img/pause.ico'),
-          'ايقاف ',
-          () {
-            player.pause();
-            state = state.copyWith(isPlaying: false);
-          },
-        )
-      else
-        ThumbnailToolbarButton(
-          ThumbnailToolbarAssetIcon('assets/img/play.ico'),
-          'تشغيل',
-          () {
-            player.play();
-            state = state.copyWith(isPlaying: true);
+          ThumbnailToolbarAssetIcon('assets/img/skip_previous.ico'),
+          'بعد',
+          () async {
+            await playNext();
           },
         ),
-      ThumbnailToolbarButton(
-        ThumbnailToolbarAssetIcon('assets/img/skip_next.ico'),
-        'قبل',
-        () async {
-          await playPrevious();
-        },
-      ),
-    ]);
+        if (state.isPlaying)
+          ThumbnailToolbarButton(
+            ThumbnailToolbarAssetIcon('assets/img/pause.ico'),
+            'ايقاف ',
+            () {
+              unawaited(player.pause());
+              state = state.copyWith(isPlaying: false);
+            },
+          )
+        else
+          ThumbnailToolbarButton(
+            ThumbnailToolbarAssetIcon('assets/img/play.ico'),
+            'تشغيل',
+            () {
+              unawaited(player.play());
+              state = state.copyWith(isPlaying: true);
+            },
+          ),
+        ThumbnailToolbarButton(
+          ThumbnailToolbarAssetIcon('assets/img/skip_next.ico'),
+          'قبل',
+          () async {
+            await playPrevious();
+          },
+        ),
+      ]),
+    );
   }
 
   ({String currentTime, String durationTime}) playerTime() {
@@ -498,21 +519,18 @@ class PlayerNotifier extends _$PlayerNotifier {
     return (currentTime: currentTime, durationTime: durationTime);
   }
 
-  bool isChapterInQueue(int id) {
-    return state.queue.any((album) => album.surah.id == id);
-  }
-
   Future<void> _checkAndPreload(
     int currentIndex, {
     required List<Media> medias,
   }) async {
     final remaining = medias.length - (currentIndex + 1);
-    if (remaining < bufferSize) {
-      final lastSurahId = medias.last.extras?['surah']['id'] as int;
+    if (remaining < _bufferSize) {
+      final lastSurah = medias.last.extras?['surah'] as Map<String, dynamic>?;
+      final lastSurahId = lastSurah?['id'] as int;
 
       if (lastSurahId < 114) {
         await _addNextAlbumsBatched(
-          bufferSize - remaining,
+          _bufferSize - remaining,
           startId: lastSurahId + 1,
         );
       }
@@ -535,9 +553,8 @@ class PlayerNotifier extends _$PlayerNotifier {
       for (final album in albums) {
         await _addAlbumToQueue(album);
       }
-    } catch (e, stack) {
-      print('Error in _addNextAlbumsBatched: $e');
-      print('Stack: $stack');
+    } on Object catch (e, stack) {
+      debugPrint('Error in _addNextAlbumsBatched: $e\n$stack');
     }
   }
 

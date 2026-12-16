@@ -3,6 +3,11 @@ on:
   push:
     branches:
       - main
+  # Build every platform on PRs too, to catch breakage before merging.
+  # The Release steps skip PRs, so only main makes the draft release.
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
@@ -11,6 +16,19 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v2
+
+      # pubspec.yaml is the only place the version is written by hand; every
+      # package and the release tag below take it from here.
+      - name: Read version from pubspec.yaml
+        shell: bash
+        run: |
+          echo "APP_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
+
+      # windows-latest (windows-2025-vs2026) no longer ships unzip, which
+      # flutter-action needs to unpack the SDK.
+      - name: Install unzip
+        shell: pwsh
+        run: choco install unzip -y --no-progress
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -22,6 +40,9 @@ jobs:
           BASE_API=${{ secrets.PRODAPI }}
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
+          UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
+          POSTHOG_PROJECT_TOKEN=${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST=https://us.i.posthog.com
           "@
           $envContent | Out-File -FilePath .env -Encoding ascii
         shell: pwsh
@@ -37,15 +58,16 @@ jobs:
       - run: tar.exe -a -c -f mostaqem-windows-exe.zip mostaqem-windows-exe
 
       - run: |
-          "%programfiles(x86)%\Inno Setup 6\iscc.exe" "Mostaqem-Inno.iss"
+          "%programfiles(x86)%\Inno Setup 6\iscc.exe" /DMyAppVersion=%APP_VERSION% "Mostaqem-Inno.iss"
         shell: cmd
 
       - name: Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: false
-          tag_name: "vnext"
+          tag_name: "v${{ env.APP_VERSION }}"
           body: ${{ github.sha }}
           files: |
             mostaqem-windows-exe.zip
@@ -57,6 +79,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # pubspec.yaml is the only place the version is written by hand; every
+      # package and the release tag below take it from here.
+      - name: Read version from pubspec.yaml
+        shell: bash
+        run: |
+          echo "APP_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -79,6 +108,9 @@ jobs:
           BASE_API= ${{ secrets.PRODAPI }}
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
+          UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
+          POSTHOG_PROJECT_TOKEN=${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST=https://us.i.posthog.com
           EOF
 
       - run: flutter pub get
@@ -115,6 +147,12 @@ jobs:
           appimagetool AppDir
           mv Mostaqem*.AppImage mostaqem-linux-x86_64.AppImage
 
+      - name: Add this release to the AppStream metadata
+        run: |
+          f=linux/debian/usr/share/metainfo/mostaqem-appdata.xml
+          grep -q "version=\"$APP_VERSION\"" "$f" ||
+            sed -i "s|<releases>|<releases>\n\t\t<release version=\"$APP_VERSION\" date=\"$(date -u +%F)\" />|" "$f"
+
       - name: Build RPM Package
         run: |
           cp -fr build/linux/x64/release/bundle linux/debian/usr/share/mostaqem
@@ -124,11 +162,12 @@ jobs:
           cd linux/debian
           sed -i "s:FILES_HERE:$(find usr \( -type l -o -type f \) -follow -print | awk '{printf "/%s\\n", $0}'):" ../rpm/mostaqem.spec
           cd ../../
-          rpmbuild -bb linux/rpm/mostaqem.spec -D "_topdir $(pwd)/rpmbuild"
+          rpmbuild -bb linux/rpm/mostaqem.spec -D "_topdir $(pwd)/rpmbuild" -D "app_version $APP_VERSION"
           cp rpmbuild/RPMS/x86_64/*.rpm mostaqem-linux-x86_64.rpm
 
       - name: Build DEB Package
         run: |
+          sed -i "s/^Version:.*/Version: $APP_VERSION/" linux/debian/DEBIAN/control
           dpkg-deb --build --root-owner-group linux/debian
           cp linux/*.deb mostaqem-linux-x86_64.deb
 
@@ -140,12 +179,13 @@ jobs:
           tar czf mostaqem-linux-x86_64.tar.gz -C AppDir/ .
 
       - name: Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: false
           files: mostaqem-linux-*
-          tag_name: "vnext"
+          tag_name: "v${{ env.APP_VERSION }}"
           body: ${{ github.sha }}
           token: ${{ secrets.PAT }}
 
@@ -155,6 +195,13 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      # pubspec.yaml is the only place the version is written by hand; every
+      # package and the release tag below take it from here.
+      - name: Read version from pubspec.yaml
+        shell: bash
+        run: |
+          echo "APP_VERSION=$(sed -nE 's/^version: *([^+ \r]+).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
 
       - name: Setup Node.JS
         uses: actions/setup-node@v4
@@ -168,6 +215,9 @@ jobs:
           BASE_API= ${{ secrets.PRODAPI }}
           MSTORE=false
           DISCORD=${{ secrets.DISCORD }}
+          UNSPLASH_ACCESS_KEY=${{ secrets.UNSPLASH_ACCESS_KEY }}
+          POSTHOG_PROJECT_TOKEN=${{ secrets.POSTHOG_PROJECT_TOKEN }}
+          POSTHOG_HOST=https://us.i.posthog.com
           EOF
 
       - name: Set up Flutter
@@ -178,32 +228,18 @@ jobs:
 
       - run: dart run build_runner build --delete-conflicting-outputs
 
-      - name: Create and unlock custom keychain
-        run: |
-          security create-keychain -p "" build.keychain
-          security default-keychain -s build.keychain
-          security unlock-keychain -p "" build.keychain
-          security set-keychain-settings -t 3600 -l ~/Library/Keychains/build.keychain
-      - name: Import certificate
-        env:
-          CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE }}
-        run: |
-          echo "$CERTIFICATE_P12" | base64 --decode > certificate.p12
-          security import certificate.p12 -k ~/Library/Keychains/build.keychain -P "" -T /usr/bin/codesign
-
-      - name: Allow codesign to access the key without prompt
-        run: |
-          security set-key-partition-list -S apple-tool:,apple: -s -k "" build.keychain
-
-      - name: Build and Sign
+      # Ad-hoc signed (no certificate) until there is an Apple Developer
+      # account; see dmg-creator/build_macos.sh for what to add then.
+      - name: Build
         run: sh ./dmg-creator/build_macos.sh
 
       - name: Release
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           draft: true
           prerelease: false
-          tag_name: "vnext"
+          tag_name: "v${{ env.APP_VERSION }}"
           body: ${{ github.sha }}
           files: mostaqem-macos.dmg
           token: ${{ secrets.PAT }}

@@ -1,12 +1,15 @@
+import 'dart:developer';
+
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/settings/providers/download_cache.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
+import 'package:mostaqem/src/shared/widgets/snackbar.dart';
 
 class DownloadOptions extends StatelessWidget {
-  const DownloadOptions({super.key});
+  const new({super.key});
 
   static final formKey = GlobalKey<FormState>();
 
@@ -71,13 +74,20 @@ class DownloadOptions extends StatelessWidget {
                   elevation: const WidgetStatePropertyAll<double>(0),
                 ),
                 onPressed: () async {
-                  final selectedDirectory = await FilePicker.platform
-                      .getDirectoryPath();
+                  final selectedDirectory = await FilePicker.pickDirectory();
                   if (!context.mounted) return;
-                  if (selectedDirectory != null) {
+                  if (selectedDirectory == null) return;
+                  try {
                     await ref
                         .read(downloadCacheProvider.notifier)
-                        .changePath(path: selectedDirectory);
+                        .changePath(path: selectedDirectory.toFilePath());
+                  } on Object catch (e) {
+                    log('[Change download folder]', error: e);
+                    if (!context.mounted) return;
+                    appSnackBar(
+                      context,
+                      message: context.tr.something_went_wrong,
+                    );
                   }
                 },
                 child: Text(context.tr.choose_download_location),

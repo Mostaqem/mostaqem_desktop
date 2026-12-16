@@ -1,4 +1,6 @@
-// ignore_for_file: avoid_dynamic_calls, public_member_api_docs, prefer_const_constructors
+// Parses untyped JSON from the radio API.
+// ignore_for_file: avoid_dynamic_calls, public_member_api_docs
+// ignore_for_file: prefer_const_constructors
 
 import 'package:mostaqem/src/core/dio/apis.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
@@ -9,15 +11,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'broadcast_repository.g.dart';
 
 class BroadcastRepository {
-  BroadcastRepository(this.ref);
+  new(this.ref);
   final Ref ref;
-  final baseAPI = APIs.mp3QuranAPI;
+  final String baseAPI = APIs.mp3QuranAPI;
 
   final cairoBroadcast = Broadcast(
     id: 0,
     name: 'إذاعة القران الكريم من القاهرة',
-    url:
-        'http://n04.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5&rj-tok=AAABlqw9_6IAEMUnhfjSlq3I8A',
+    url: 'http://n04.radiojar.com/8s5u5tpdtwzuv?rj-ttl=5&rj-tok=AAABlqw9_6IAEMUnhfjSlq3I8A',
   );
 
   Future<List<Broadcast>> fetchBroadcasts() async {

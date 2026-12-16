@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hijri/hijri_calendar.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 class HijriDateWidget extends ConsumerStatefulWidget {
-  const HijriDateWidget({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<HijriDateWidget> createState() => _HijriDateWidgetState();

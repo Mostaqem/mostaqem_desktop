@@ -70,6 +70,10 @@ add_executable(${BINARY_NAME}
 apply_standard_settings(${BINARY_NAME})
 
 # Add dependency libraries. Add any application-specific dependencies here.
+# shortcut: Flutter 3.50's engine exports a partial unwinder that crashes libmpv
+# (LuaJIT) and the Rust plugins; loading libgcc_s first keeps one unwinder.
+# Remove once a stable release ships flutter/flutter#196451 (see #196402).
+target_link_options(${BINARY_NAME} PRIVATE "LINKER:--no-as-needed" "-lgcc_s" "LINKER:--as-needed")
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 

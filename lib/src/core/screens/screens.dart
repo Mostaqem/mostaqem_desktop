@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/routes/routes.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
-import 'package:mostaqem/src/screens/favorites/favorites_screen.dart';
 import 'package:mostaqem/src/screens/home/home_screen.dart';
+import 'package:mostaqem/src/screens/occasions/domain/occasions_repository.dart';
+import 'package:mostaqem/src/screens/occasions/occasions.dart';
 import 'package:mostaqem/src/screens/offline/offline.dart';
 import 'package:mostaqem/src/screens/settings/settings_screen.dart';
 
 class Screen {
-  Screen({
+  new({
     required this.icon,
     required this.label,
     required this.widget,
@@ -19,7 +22,12 @@ class Screen {
   Widget widget;
 }
 
-Set<Screen> getChildrenScreens(BuildContext context) {
+/// The navigation rail's tabs, in order. Settings is always last;
+/// [withOccasions] adds the occasions tab before it on special days.
+Set<Screen> getChildrenScreens(
+  BuildContext context, {
+  required bool withOccasions,
+}) {
   return {
     Screen(
       icon: const Icon(Icons.home_outlined),
@@ -39,13 +47,33 @@ Set<Screen> getChildrenScreens(BuildContext context) {
       label: context.tr.downloads,
       widget: const DownloadsScreen(),
     ),
-    // Screen(
-    //   icon: const Icon(Icons.settings_outlined),
-    //   selectedIcon: const Icon(Icons.settings),
-    //   label: context.tr.downloads,
-    //   widget: const SettingsScreen(),
-    // ),
+    if (withOccasions)
+      Screen(
+        icon: const Icon(Icons.star_outline_rounded),
+        selectedIcon: const Icon(Icons.star_rounded),
+        label: context.tr.occasions,
+        widget: const OccasionsScreen(),
+      ),
+    Screen(
+      icon: const Icon(Icons.settings_outlined),
+      selectedIcon: const Icon(Icons.settings),
+      label: context.tr.settings,
+      widget: const SettingsScreen(),
+    ),
   };
+}
+
+/// Index of the settings tab in [getChildrenScreens].
+int settingsTabIndex({required bool withOccasions}) => withOccasions ? 3 : 2;
+
+/// Shows the settings tab, first closing any page opened over the main
+/// window (queue, reciters...).
+void openSettings(WidgetRef ref) {
+  final withOccasions = ref.read(occasionsRepoProvider).isTodaySpecial();
+  ref.read(indexScreenProvider.notifier).state = settingsTabIndex(
+    withOccasions: withOccasions,
+  );
+  ref.read(goRouterProvider).go('/');
 }
 
 final childrenProvider = StateProvider<Set<Screen>>((ref) => const {});

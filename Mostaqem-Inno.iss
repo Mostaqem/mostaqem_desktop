@@ -2,7 +2,10 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Mostaqem"
-#define MyAppVersion "2.7.0"
+; CI passes the pubspec.yaml version: iscc /DMyAppVersion=X.Y.Z.
+#ifndef MyAppVersion
+  #define MyAppVersion "0.0.0-dev"
+#endif
 #define MyAppPublisher "Mazen Omar"
 #define MyAppURL "https://github.com/Mostaqem/mostaqem_desktop"
 #define MyAppExeName "mostaqem.exe"

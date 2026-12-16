@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 import 'package:mostaqem/src/screens/broadcast/repository/broadcast_repository.dart';
 import 'package:mostaqem/src/screens/navigation/repository/player_repository.dart';
@@ -7,18 +9,17 @@ import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provid
 import 'package:mostaqem/src/screens/reciters/providers/search_notifier.dart';
 import 'package:mostaqem/src/shared/widgets/async_widget.dart';
 import 'package:mostaqem/src/shared/widgets/nework_required_widget.dart';
-import 'package:mostaqem/src/shared/widgets/shortcuts/shortcuts_focus.dart';
 
 class BroadcastScreen extends ConsumerWidget {
-  const BroadcastScreen({super.key});
+  const new({super.key});
   static final queryController = TextEditingController();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final broadcasts = ref.watch(fetchBroadcastsProvider);
     final currentBroadcast = ref.watch(currentBroadcastProvider);
-    final isTyping = ref.watch(searchProvider('broadcast'))?.isEmpty ?? false;
-    final focusNode = ref.watch(textFieldFocusProvider);
+    final isTyping =
+        ref.watch(searchProvider('broadcast'))?.isNotEmpty ?? false;
 
     return NeworkRequiredWidget(
       child: Scaffold(
@@ -28,88 +29,90 @@ class BroadcastScreen extends ConsumerWidget {
             color: Theme.of(context).colorScheme.surfaceContainer,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Column(
-            children: [
-              Align(
-                child: SearchBar(
-                  focusNode: focusNode,
-                  onTapOutside: (_) {
-                    focusNode?.unfocus();
-                    ref.read(shortcutsEnabledProvider.notifier).state = true;
-                  },
-                  onTap: () => ref
-                      .read(shortcutsEnabledProvider.notifier)
-                      .update((state) => !state),
-                  controller: queryController,
-                  onChanged: (value) {
-                    ref
-                        .read(searchProvider('broadcast').notifier)
-                        .setQuery(value);
-                  },
-                  elevation: const WidgetStatePropertyAll<double>(0),
-                  shape: WidgetStatePropertyAll(
-                    RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              children: [
+                Align(
+                  child: SearchBar(
+                    // Drop the cursor so Space/arrows work as shortcuts again.
+                    onTapOutside: (_) =>
+                        FocusManager.instance.primaryFocus?.unfocus(),
+                    controller: queryController,
+                    onChanged: (value) {
+                      ref
+                          .read(searchProvider('broadcast').notifier)
+                          .setQuery(value);
+                    },
+                    elevation: const WidgetStatePropertyAll<double>(0),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
                     ),
+                    trailing: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 10),
+                        child: isTyping
+                            ? IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () {
+                                  ref
+                                      .read(
+                                        searchProvider('broadcast').notifier,
+                                      )
+                                      .clear();
+                                  queryController.clear();
+                                },
+                              )
+                            : const Icon(Icons.search),
+                      ),
+                    ],
+                    hintText: context.tr.what_do_you_want_hear,
                   ),
-                  trailing: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 10),
-                      child: isTyping
-                          ? IconButton(
-                              icon: const Icon(Icons.close),
-                              onPressed: () {
-                                ref
-                                    .read(searchProvider('broadcast').notifier)
-                                    .clear();
-                                queryController.clear();
-                              },
-                            )
-                          : const Icon(Icons.search),
-                    ),
-                  ],
-                  hintText: context.tr.what_do_you_want_hear,
                 ),
-              ),
-              const SizedBox(height: 20),
-              AsyncWidget(
-                value: broadcasts,
-                data: (data) {
-                  return SizedBox(
-                    height: MediaQuery.sizeOf(context).height - 180,
-                    child: ListView.separated(
-                      itemCount: data.length,
-                      separatorBuilder: (context, index) =>
-                          const SizedBox(height: 16),
-                      itemBuilder: (context, index) {
-                        return ListTile(
-                          leading: Text(
-                            data[index].name,
-                            style: const TextStyle(fontSize: 16),
-                          ),
-                          selected: data[index].name == currentBroadcast,
-                          selectedTileColor: Theme.of(
-                            context,
-                          ).colorScheme.primaryContainer,
-                          selectedColor: Theme.of(
-                            context,
-                          ).colorScheme.onPrimaryContainer,
-                          trailing: const Icon(Icons.play_arrow),
-                          onTap: () {
-                            ref
-                                .read(playerProvider.notifier)
-                                .playBroadcast(
-                                  data[index].url,
-                                  data[index].name,
-                                );
-                          },
-                        );
-                      },
-                    ),
-                  );
-                },
-              ),
-            ],
+                const SizedBox(height: 20),
+                AsyncWidget(
+                  value: broadcasts,
+                  data: (data) {
+                    return SizedBox(
+                      height: MediaQuery.sizeOf(context).height - 180,
+                      child: ListView.separated(
+                        itemCount: data.length,
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 16),
+                        itemBuilder: (context, index) {
+                          return ListTile(
+                            leading: Text(
+                              data[index].name,
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                            selected: data[index].name == currentBroadcast,
+                            selectedTileColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            selectedColor: Theme.of(context)
+                                .colorScheme
+                                .onPrimaryContainer,
+                            trailing: const Icon(Icons.play_arrow),
+                            onTap: () {
+                              unawaited(
+                                ref
+                                    .read(playerProvider.notifier)
+                                    .playBroadcast(
+                                      data[index].url,
+                                      data[index].name,
+                                    ),
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

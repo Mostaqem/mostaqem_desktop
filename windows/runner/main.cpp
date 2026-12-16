@@ -25,8 +25,14 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   project.set_dart_entrypoint_arguments(std::move(command_line_arguments));
 
   FlutterWindow window(project);
-  Win32Window::Point origin(10, 10);
   Win32Window::Size size(1280, 720);
+  // Center on the primary work area (Create() scales size by DPI, origin is physical).
+  RECT work;
+  ::SystemParametersInfo(SPI_GETWORKAREA, 0, &work, 0);
+  const UINT dpi = ::GetDpiForSystem();
+  Win32Window::Point origin(
+      work.left + (work.right - work.left - MulDiv(size.width, dpi, 96)) / 2,
+      work.top + (work.bottom - work.top - MulDiv(size.height, dpi, 96)) / 2);
   if (!window.Create(L"Mostaqem", origin, size)) {
     return EXIT_FAILURE;
   }

@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/core/posthog/posthog.dart';
 import 'package:mostaqem/src/shared/cache/cache_helper.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -17,7 +20,8 @@ class ThemeNotifier extends _$ThemeNotifier {
 
   void setTheme(ThemeMode theme) {
     state = theme;
-    CacheHelper.setString('theme', theme.name);
+    captureEvent('theme_changed', {'theme': theme.name});
+    unawaited(CacheHelper.setString('theme', theme.name));
   }
 
   ThemeMode getTheme(String theme) {

@@ -1,19 +1,22 @@
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mostaqem/src/shared/device/package_repository.dart';
 
-class AppLicensePage extends StatelessWidget {
-  const AppLicensePage({super.key});
+class AppLicensePage extends ConsumerWidget {
+  const new({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Scaffold(
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // const WindowBarBox(),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Expanded(
             child: LicensePage(
-              applicationVersion: '2.7.0',
+              // From pubspec.yaml, through the platform build.
+              applicationVersion: ref.watch(getCurrentVersionProvider).value,
               applicationName: 'مستقيم',
             ),
           ),

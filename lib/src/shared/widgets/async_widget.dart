@@ -1,11 +1,11 @@
 import 'dart:developer';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/translations/translations_repository.dart';
 
 class AsyncWidget<T> extends StatelessWidget {
-  const AsyncWidget({
+  const new({
     required this.value,
     required this.data,
     super.key,

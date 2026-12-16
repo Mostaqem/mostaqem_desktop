@@ -1,64 +1,52 @@
 import 'dart:async';
+import 'dart:developer';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:metadata_god/metadata_god.dart';
 import 'package:mostaqem/src/screens/home/data/surah.dart';
 import 'package:mostaqem/src/screens/navigation/data/album.dart';
-import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 import 'package:mostaqem/src/screens/reciters/data/reciters_data.dart';
 import 'package:mostaqem/src/screens/settings/providers/download_cache.dart';
+import 'package:mostaqem/src/shared/audio_tags/audio_tags.dart';
+import 'package:path/path.dart' as p;
+
+/// Name a download is saved under. Reciter, recitation and surah together
+/// identify one recording, so the same one is never saved twice.
+String downloadFileName({
+  required int reciterID,
+  required int recitationID,
+  required int surahID,
+}) => '${reciterID}_${recitationID}_$surahID.mp3';
+
+/// Older downloads were named `<recitationID + surahID>.mp3`; still listed.
+final _downloadName = RegExp(r'^\d+(_\d+_\d+)?\.mp3$');
+
+bool isDownloadFileName(String name) => _downloadName.hasMatch(name);
 
 class OfflineRepository {
-  OfflineRepository(this.ref);
+  new(this.ref);
   final Ref ref;
 
+  /// Top level only: the app saves downloads there, and walking a shared
+  /// folder like Downloads recursively can take minutes.
   Stream<FileSystemEntity> getLocalAudio() async* {
     final downloadPath = await ref.watch(downloadDestinationProvider.future);
-    final audioFiles = <FileSystemEntity>[];
-    final path = downloadPath!;
-    final dir = Directory(path);
-    final files = dir.list(recursive: true);
-    await for (final file in files) {
-      final ext = file.path.split('.').last;
-      if (ext.contains('mp3')) {
-        audioFiles.add(file);
-      }
-    }
-    yield* Stream.fromIterable(audioFiles);
+    yield* Directory(downloadPath!)
+        .list(followLinks: false)
+        .where(
+          (file) => file is File && isDownloadFileName(p.basename(file.path)),
+        );
   }
 
-  Future<List<int>> getDownloadsFiles() async {
-    final filenames = <int>[];
-    final downloadPath = await ref.watch(downloadDestinationProvider.future);
-
-    final directory = Directory(downloadPath!);
-
-    // ✅ Check if directory exists
-    if (!await directory.exists()) {
-      // Option A: return empty list
-
-      // Option B: reset to default folder
-      return [];
-    }
-
+  /// Callers refresh the lists: invalidating [getLocalAudioProvider] from
+  /// this ref throws, since that provider depends on this one.
+  /// A file already removed outside the app counts as deleted.
+  Future<void> deleteAudio(String path) async {
     try {
-      final files = directory.listSync();
-      for (final file in files) {
-        final filename = Platform.isWindows
-            ? file.path.split(r'\').last.split('.').first
-            : file.path.split('/').last.split('.').first;
-
-        final id = int.tryParse(filename);
-        if (id != null) filenames.add(id);
-      }
-    } catch (e) {
-      // fallback if something unexpected goes wrong
-      debugPrint('Error reading downloads folder: $e');
+      await File(path).delete();
+    } on PathNotFoundException {
+      return;
     }
-
-    return filenames;
   }
 
   Stream<List<Album>> loadAudioAsAlbum() async* {
@@ -66,7 +54,13 @@ class OfflineRepository {
     final localAudios = getLocalAudio();
 
     await for (final audio in localAudios) {
-      final metadata = await MetadataGod.readMetadata(file: audio.path);
+      final AudioTags metadata;
+      try {
+        metadata = await readAudioTags(audio.path);
+      } on Object catch (e) {
+        log('[Error reading metadata] ${audio.path}', error: e);
+        continue;
+      }
       if (metadata.title != null) {
         final album = Album(
           recitationID: 0,
@@ -78,6 +72,7 @@ class OfflineRepository {
           reciter: Reciter(id: 1, moshaf: [], name: metadata.artist ?? ''),
           url: audio.path,
           isLocal: true,
+          tilawa: metadata.album,
         );
 
         albums.add(album);
@@ -88,25 +83,24 @@ class OfflineRepository {
   }
 }
 
-final offlineRepo = Provider(OfflineRepository.new);
+final Provider<OfflineRepository> offlineRepo = Provider(OfflineRepository.new);
 
-final getLocalAudioProvider = StreamProvider.autoDispose<List<Album>>((
-  ref,
-) async* {
-  final repo = ref.watch(offlineRepo);
-  yield* repo.loadAudioAsAlbum();
-});
+final StreamProvider<List<Album>> getLocalAudioProvider =
+    StreamProvider.autoDispose<List<Album>>((ref) async* {
+      final repo = ref.watch(offlineRepo);
+      yield* repo.loadAudioAsAlbum();
+    });
 
-final isAudioDownloaded = FutureProvider.autoDispose<bool>((ref) async {
-  final repo = ref.watch(offlineRepo);
-
-  final localAudios = await repo.getDownloadsFiles();
-  final player = ref.watch(currentAlbumProvider);
-  final recitationID = player?.recitationID ?? 0;
-  final surahID = player?.surah.id ?? 0;
-  final downloadedSurah = recitationID + surahID;
-  if (localAudios.contains(downloadedSurah)) {
-    return true;
-  }
-  return false;
-});
+/// File names of everything downloaded; the one check behind every
+/// "is this surah downloaded?" question.
+final FutureProvider<Set<String>> downloadedFilesProvider =
+    FutureProvider.autoDispose<Set<String>>((ref) async {
+      final downloadPath = await ref.watch(downloadDestinationProvider.future);
+      final dir = Directory(downloadPath!);
+      if (!dir.existsSync()) return {};
+      return await dir
+          .list(followLinks: false)
+          .map((file) => p.basename(file.path))
+          .where(isDownloadFileName)
+          .toSet();
+    });

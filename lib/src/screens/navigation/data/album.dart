@@ -7,7 +7,7 @@ part 'album.g.dart';
 
 @Freezed(copyWith: true, toJson: true)
 abstract class Album with _$Album {
-  const factory Album({
+  const factory({
     required Surah surah,
     required Reciter reciter,
     required String url,
@@ -15,11 +15,14 @@ abstract class Album with _$Album {
     @Default(0) int position,
     @Default(0) int duration,
     @Default(false) bool isLocal,
+
+    /// Tilawa name saved in a downloaded file's tags; null when streaming.
+    String? tilawa,
   }) = _Album;
 
-  factory Album.fromJson(Map<String, dynamic> json) => _$AlbumFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AlbumFromJson(json);
 
-  factory Album.fromExtras(Map<String, dynamic> extras) {
+  factory fromExtras(Map<String, dynamic> extras) {
     return Album(
       surah: Surah.fromJson(extras['surah'] as Map<String, dynamic>),
       reciter: Reciter.fromJson(extras['reciter'] as Map<String, dynamic>),
@@ -27,4 +30,12 @@ abstract class Album with _$Album {
       recitationID: extras['recitationID'] as int,
     );
   }
+}
+
+extension AlbumTilawa on Album {
+  /// The tilawa (moshaf) name, from the file tags or the reciter's list.
+  /// An empty tag (common in files tagged by other tools) counts as missing.
+  String? get tilawaName => (tilawa?.trim().isNotEmpty ?? false)
+      ? tilawa
+      : reciter.moshaf.where((m) => m.id == recitationID).firstOrNull?.name;
 }

@@ -1,14 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum Language implements Comparable<Language> {
   arabic(name: 'العربية', code: 'ar'),
   english(name: 'English', code: 'en', fontFamily: 'no');
 
-  const Language({
-    required this.name,
-    required this.code,
-    this.fontFamily = 'kufam',
-  });
+  new({required this.name, required this.code, this.fontFamily = 'kufam'});
 
   final String name;
   final String code;
@@ -26,8 +22,7 @@ extension Locales on List<Language> {
   }
 
   List<DropdownMenuItem<String>> toItems() {
-    return map(
-      (e) => DropdownMenuItem(value: e.code, child: Text(e.name)),
-    ).toList();
+    return map((e) => DropdownMenuItem(value: e.code, child: Text(e.name)))
+        .toList();
   }
 }

@@ -1,16 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mostaqem/src/core/dio/dio_helper.dart';
-import 'package:mostaqem/src/screens/home/providers/home_providers.dart';
+import 'package:mostaqem/src/screens/fullscreen/widgets/random_background.dart';
 import 'package:mostaqem/src/screens/navigation/widgets/providers/playing_provider.dart';
 import 'package:mostaqem/src/shared/internet_checker/network_checker.dart'
     show getConnectionProvider;
-import 'package:mostaqem/src/shared/widgets/async_widget.dart';
-import 'package:mostaqem/src/shared/widgets/tooltip_icon.dart';
 
 class BroadcastFullscreenWidget extends ConsumerStatefulWidget {
-  const BroadcastFullscreenWidget({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<BroadcastFullscreenWidget> createState() =>
@@ -36,38 +34,12 @@ class _BroadcastFullscreenWidgetState
   @override
   Widget build(BuildContext context) {
     final connection = ref.watch(getConnectionProvider).value;
-    final randomImage = ref.watch(fetchRandomImageProvider);
     final theme = Theme.of(context);
     final broadcast = ref.watch(currentBroadcastProvider);
     return Stack(
       children: [
         if (connection == InternetConnectionStatus.connected && isProduction)
-          AsyncWidget(
-            value: randomImage,
-            data: (data) {
-              return SizedBox.expand(
-                child: Image.network(
-                  data,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, loadingProgress) {
-                    if (loadingProgress == null) {
-                      return child; // Image loaded
-                    } else {
-                      return Center(
-                        child: CircularProgressIndicator(
-                          value:
-                              loadingProgress.expectedTotalBytes != null
-                                  ? loadingProgress.cumulativeBytesLoaded /
-                                      loadingProgress.expectedTotalBytes!
-                                  : null,
-                        ),
-                      );
-                    }
-                  },
-                ),
-              );
-            },
-          )
+          const RandomBackground()
         else
           SizedBox.expand(
             child: Image.asset('assets/img/kaaba.jpg', fit: BoxFit.cover),
@@ -104,13 +76,7 @@ class _BroadcastFullscreenWidgetState
             alignment: Alignment.centerLeft,
             child: CircleAvatar(
               backgroundColor: theme.colorScheme.surface,
-              child: ToolTipIconButton(
-                message: 'تغير الصورة',
-                onPressed: () {
-                  ref.invalidate(fetchRandomImageProvider);
-                },
-                icon: const Icon(Icons.arrow_forward_outlined),
-              ),
+              child: const NextImageButton(message: 'تغير الصورة'),
             ),
           ),
         ),
