@@ -19,7 +19,8 @@ app_path="build/macos/Build/Products/Release/Mostaqem.app"
 dmg_name="mostaqem-macos.dmg"
 
 echo "- Building macOS app:"
-flutter build macos --dart-define-from-file .env
+# CI sets APP_VERSION from the tag; locally pubspec.yaml's version is used.
+flutter build macos ${APP_VERSION:+--build-name "$APP_VERSION"} --dart-define-from-file .env
 
 # launch_at_startup embeds LaunchAtLoginHelper.app, whose signature no longer
 # matches its Info.plist after the build. Re-sign ad-hoc from the inside out:
