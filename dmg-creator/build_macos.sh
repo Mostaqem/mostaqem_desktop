@@ -21,6 +21,17 @@ dmg_name="mostaqem-macos.dmg"
 echo "- Building macOS app:"
 flutter build macos --dart-define-from-file .env
 
+# launch_at_startup embeds LaunchAtLoginHelper.app, whose signature no longer
+# matches its Info.plist after the build. Re-sign ad-hoc from the inside out:
+# nested code first (keeping its own entitlements), then the app itself with
+# ours. No --deep: it would stamp the app's entitlements onto the helper.
+echo "- Re-signing ad-hoc:"
+find "$app_path/Contents" -depth \
+  \( -name "*.app" -o -name "*.framework" -o -name "*.dylib" -o -name "*.xpc" \) \
+  -exec codesign --force --sign - --preserve-metadata=entitlements,flags {} \;
+codesign --force --sign - --options runtime \
+  --entitlements macos/Runner/Release.entitlements "$app_path"
+
 echo "- Checking the ad-hoc signature:"
 codesign --verify --deep --strict --verbose=2 "$app_path"
 codesign --display --verbose=2 "$app_path" 2>&1 | grep -E "Signature|TeamIdentifier"
